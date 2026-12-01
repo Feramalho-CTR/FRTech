@@ -52,9 +52,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 2. Clipped-Overlay Solution Tabs & Stage Views
+  // 2. Sliding-Pill Solution Tabs & Stage Views
   const tabsTrack = document.querySelector('.tabs-track');
-  const clipLayer = document.querySelector('.tabs-clip-layer');
+  const tabsPill = tabsTrack ? tabsTrack.querySelector('.tabs-pill') : null;
   const tabButtons = document.querySelectorAll('.tab-btn');
   const panels = document.querySelectorAll('.solution-panel');
   const stageViews = document.querySelectorAll('.stage-view');
@@ -67,17 +67,14 @@ document.addEventListener('DOMContentLoaded', () => {
     crm: 'Fluxo ilustrativo · CRM e Estratégias',
   };
 
-  const updateClipHighlight = (activeBtn) => {
-    if (!tabsTrack || !clipLayer || !activeBtn) return;
-    const trackWidth = clipLayer.offsetWidth;
-    if (!trackWidth) return;
-
-    const btnLeft = activeBtn.offsetLeft - clipLayer.offsetLeft;
-    const btnRight = trackWidth - (btnLeft + activeBtn.offsetWidth);
-    const leftPct = Math.max(0, (btnLeft / trackWidth) * 100);
-    const rightPct = Math.max(0, (btnRight / trackWidth) * 100);
-
-    clipLayer.style.clipPath = `inset(0 ${rightPct.toFixed(2)}% 0 ${leftPct.toFixed(2)}% round 9999px)`;
+  const updatePillPosition = (activeBtn, animate = true) => {
+    if (!tabsPill || !activeBtn) return;
+    if (!animate) tabsPill.style.transition = 'none';
+    tabsPill.style.left = `${activeBtn.offsetLeft}px`;
+    tabsPill.style.top = `${activeBtn.offsetTop}px`;
+    tabsPill.style.width = `${activeBtn.offsetWidth}px`;
+    tabsPill.style.height = `${activeBtn.offsetHeight}px`;
+    if (!animate) requestAnimationFrame(() => { tabsPill.style.transition = ''; });
   };
 
   const activateSolutionTab = (targetBtn) => {
@@ -90,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.setAttribute('aria-selected', String(isTarget));
     });
 
-    updateClipHighlight(targetBtn);
+    updatePillPosition(targetBtn);
 
     panels.forEach((panel) => {
       const matches = panel.id === `panel-${key}`;
@@ -112,11 +109,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (tabButtons.length > 0) {
     const initialTab = document.querySelector('.tab-btn.is-active') || tabButtons[0];
-    requestAnimationFrame(() => updateClipHighlight(initialTab));
+    requestAnimationFrame(() => updatePillPosition(initialTab, false));
 
     window.addEventListener('resize', () => {
       const current = document.querySelector('.tab-btn.is-active');
-      if (current) updateClipHighlight(current);
+      if (current) updatePillPosition(current, false);
     });
 
     tabButtons.forEach((btn) => {
