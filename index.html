@@ -5,22 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FR TECH | Inovação Conectada — Tecnologia, Estratégia e Crescimento</title>
   <meta name="description" content="FR TECH: Parceira tecnológica para evolução digital. Criação de Sites e Landing Pages, Automação para WhatsApp, Marketing Digital e CRM." />
+
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="FR TECH | Inovação Conectada — Tecnologia, Estratégia e Crescimento" />
   <meta property="og:description" content="FR TECH: Parceira tecnológica para evolução digital. Sites, Automação para WhatsApp, Marketing Digital e CRM." />
   <meta property="og:image" content="https://frtech.com.br/assets/logo-bg.jpg" />
   <meta property="og:locale" content="pt_BR" />
+
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="FR TECH | Inovação Conectada" />
   <meta name="twitter:description" content="Parceira tecnológica para evolução digital. Sites, Automação para WhatsApp, Marketing Digital e CRM." />
   <meta name="twitter:image" content="https://frtech.com.br/assets/logo-bg.jpg" />
+
+  <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 72'%3E%3Cpath d='M32 3L6 13V34C6 51.5 17.1 65.4 32 69C46.9 65.4 58 51.5 58 34V13L32 3Z' stroke='%23E2E8F0' stroke-width='4' fill='%230F141E'/%3E%3Cpath d='M20 22H36V28H26V33H34V39H26V48H20V22Z' fill='%23E2E8F0'/%3E%3Cpath d='M36 22H44C47.5 22 50 24.5 50 28C50 30.8 48.3 33 45.8 33.7L51 48H44.5L40 34.5H36V22Z' fill='%234F8EF7'/%3E%3C/svg%3E" />
+
+  <!-- Fonts: Syne (display) + Sora (body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,700;0,6..72,800;1,6..72,300;1,6..72,400;1,6..72,700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Sora:wght@400;600&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="styles.css" />
+
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -41,644 +49,376 @@
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+  <a class="skip-link" href="#main">Pular para o conteúdo principal</a>
 
-  <!-- Morphing ambient glows -->
-  <div class="ambient-canvas" aria-hidden="true">
-    <div class="glow-blob glow-blob--tl"></div>
-    <div class="glow-blob glow-blob--br"></div>
-  </div>
-
-  <!-- Header -->
-  <header class="header" id="header">
-    <div class="container header__inner">
-      <a href="#inicio" class="brand" aria-label="FR TECH Início">
-        <svg class="brand__shield" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="metalGrad" x1="4" y1="4" x2="60" y2="68" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#F8FAFC" />
-              <stop offset="48%" stop-color="#94A3B8" />
-              <stop offset="100%" stop-color="#E2E8F0" />
-            </linearGradient>
-          </defs>
-          <path d="M32 3L6 13V34C6 51.5 17.1 65.4 32 69C46.9 65.4 58 51.5 58 34V13L32 3Z" stroke="url(#metalGrad)" stroke-width="3.6" fill="#0F141E" />
-          <path d="M20 22H36V28H26V33H34V39H26V48H20V22Z" fill="url(#metalGrad)" />
-          <path d="M36 22H44C47.5 22 50 24.5 50 28C50 30.8 48.3 33 45.8 33.7L51 48H44.5L40 34.5H36V22ZM36 27V30H43C44.1 30 44.8 29.3 44.8 28.5C44.8 27.7 44.1 27 43 27H36Z" fill="url(#metalGrad)" />
-        </svg>
-        <div class="brand__text">
-          <span class="brand__name">FR TECH</span>
-          <span class="brand__tagline">Inovação Conectada</span>
-        </div>
+  <!-- ── Navigation ──────────────────────────────────────── -->
+  <header class="nav-bar" id="navBar">
+    <div class="nav-bar__inner">
+      <a href="#hero" class="nav-wm" aria-label="FR TECH — início">
+        FR TECH<span class="nav-wm__period" aria-hidden="true">.</span>
       </a>
 
       <nav class="nav" id="nav" aria-label="Navegação principal">
-        <a href="#solucoes" class="nav__link">Soluções</a>
-        <a href="#sobre" class="nav__link">Sobre a FR TECH</a>
-        <a href="#principios" class="nav__link">Princípios</a>
-        <a href="#contato" class="nav__cta">Fale conosco</a>
+        <a href="#statement" class="nav-link">Sobre</a>
+        <a href="#solutions" class="nav-link">Soluções</a>
+        <a href="#roster" class="nav-link">Princípios</a>
+        <a href="#contact" class="nav-cta">Fale conosco</a>
       </nav>
 
-      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
-        <span></span>
-        <span></span>
-        <span></span>
+      <button class="nav-toggle" id="menuToggle" type="button"
+              aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
       </button>
     </div>
   </header>
 
-  <main id="conteudo">
-    <!-- Hero Section -->
-    <section class="hero" id="inicio">
-      <div class="container hero__layout">
-        <div class="hero__copy">
-          <p class="hero__eyebrow">
-            <span class="eyebrow__dot" aria-hidden="true"></span>
-            Consultoria Tecnológica · Brasil
-          </p>
-          <h1 class="hero__title">
-            Tecnologia.<br />
-            Estratégia.<br />
-            <em class="text-accent">Crescimento.</em>
-          </h1>
-          <p class="hero__lead">
-            Soluções digitais para levar sua empresa <strong>mais longe</strong>. Mais do que entregar sites ou automações, atuamos como parceira tecnológica para empresas que desejam evoluir com solidez.
-          </p>
+  <main id="main">
 
-          <div class="hero__actions">
-            <a href="#contato" class="btn-pill btn-pill--primary">
-              <span class="btn-pill__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m11 17 2 2a1 1 0 1 0 3-3" />
-                  <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
-                  <path d="m21 3 1 11h-2" />
-                  <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
-                  <path d="M3 4h8" />
-                </svg>
-              </span>
-              <span>Vamos crescer <strong class="text-accent">juntos?</strong></span>
-            </a>
-            <a href="#solucoes" class="btn-link">Explorar soluções →</a>
-          </div>
+    <!-- ── Portal Hero ─────────────────────────────────────── -->
+    <section class="s-hero" id="hero" aria-label="Abertura FR TECH">
+      <div class="hero-stage" id="heroStage">
 
-          <ul class="hero__disciplines" aria-label="Áreas de atuação">
-            <li>Marketing Digital</li>
-            <li>Sites e Landing Pages</li>
-            <li>Automação para WhatsApp</li>
-            <li>CRM e Estratégias</li>
-          </ul>
+        <!-- Background layers (back to front) -->
+        <div class="hero-bg" aria-hidden="true">
+          <video class="hero-bg__img" id="heroBgImg"
+                 src="assets/hero.mp4"
+                 autoplay muted loop playsinline
+                 aria-hidden="true"></video>
+          <div class="hero-duotone" id="heroDuotone"></div>
+          <div class="hero-veil"></div>
         </div>
 
-        <div class="hero__visual">
-          <figure class="founders-frame">
-            <img
-              src="assets/founders.jpg"
-              alt="Sócios fundadores da FR TECH"
-              width="785"
-              height="1140"
-              decoding="async"
-              fetchpriority="high"
-            />
-            <figcaption class="founders-caption">
-              <span>Execução técnica</span>
-              <span class="caption-sep" aria-hidden="true">·</span>
-              <span>Estratégia comercial</span>
-            </figcaption>
-          </figure>
+        <!-- Closing panels -->
+        <div class="hero-panel hero-panel--l" id="heroPanelL" aria-hidden="true"></div>
+        <div class="hero-panel hero-panel--r" id="heroPanelR" aria-hidden="true"></div>
+
+        <!-- Accent dots (travel outward on scroll) -->
+        <div class="hero-dots" aria-hidden="true">
+          <span class="hero-dot hero-dot--l" id="heroDotL"></span>
+          <span class="hero-dot hero-dot--r" id="heroDotR"></span>
+        </div>
+
+        <!-- Corner metadata pins -->
+        <span class="hero-meta hero-meta--tl" aria-hidden="true">Parceria tecnológica · Brasil · 2023</span>
+        <span class="hero-meta hero-meta--br" aria-hidden="true">Inovação Conectada</span>
+
+        <!-- Scroll invitation -->
+        <div class="hero-scroll-cue" aria-hidden="true">
+          <span class="scroll-cue__line"></span>
         </div>
       </div>
 
-      <!-- Trust Strip -->
-      <div class="trust-strip">
-        <div class="container trust-strip__inner">
-          <div class="trust-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-            <span>Qualidade</span>
+      <!-- Scroll space: makes the section tall so the sticky stage can animate -->
+      <div class="hero-scroll-space" aria-hidden="true"></div>
+    </section>
+
+    <!-- ── Statement / About ───────────────────────────────── -->
+    <section class="s-statement" id="statement" aria-label="Propósito FR TECH">
+      <div class="statement-inner">
+        <span class="section-label">01 — Propósito</span>
+
+        <h2 class="statement-heading">
+          Mais do que serviços—<br>
+          <em class="statement-accent">parceria real.</em>
+        </h2>
+
+        <span class="statement-index" aria-hidden="true">01</span>
+
+        <div class="statement-body">
+          <p>Acreditamos que toda empresa tem potencial para crescer e conquistar novos espaços.</p>
+          <p>Nosso compromisso é transformar esse potencial em oportunidades por meio da tecnologia, da estratégia e de soluções desenvolvidas com responsabilidade.</p>
+          <p>Mais do que prestar serviços, queremos construir parcerias, compreender necessidades e entregar soluções que façam a diferença na trajetória de cada negócio.</p>
+          <p>Acreditamos que o crescimento sustentável é construído com conhecimento, dedicação, transparência e confiança.</p>
+        </div>
+
+        <div class="statement-figure" id="statementFig" aria-hidden="true">
+          <img src="assets/about-portrait.jpg" alt="" loading="lazy" decoding="async" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Solutions / Throwable Deck ─────────────────────── -->
+    <section class="s-releases" id="solutions" aria-label="Soluções FR TECH">
+      <div class="releases-inner">
+
+        <!-- Left: editorial copy -->
+        <div class="releases-copy">
+          <span class="section-label">02 — Soluções</span>
+          <h2 class="releases-heading">Tecnologia que conecta.</h2>
+          <p class="releases-lede">Cada solução é desenhada para a realidade do seu negócio. Arraste para explorar o catálogo ou use as teclas.</p>
+          <div class="releases-actions">
+            <a href="#contact" class="btn-primary" data-select-service="Soluções Digitais">Solicitar proposta</a>
+            <a href="#roster" class="btn-ghost">Ver princípios</a>
           </div>
-          <div class="trust-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <span>Agilidade</span>
+        </div>
+
+        <!-- Right: throwable card deck -->
+        <div class="releases-deck-wrap">
+          <div class="card-deck" id="cardDeck" tabindex="0"
+               role="region"
+               aria-label="Catálogo de soluções — arraste ou use as setas do teclado para navegar">
+
+            <div class="card" role="article" aria-label="01 de 04: Sites e Landing Pages">
+              <div class="card-bg" aria-hidden="true"><img src="assets/service-sites.jpg" alt="" loading="lazy" /></div>
+              <div class="card-inner">
+                <span class="card-code">01</span>
+                <h3 class="card-title">Sites e<br>Landing Pages</h3>
+                <p class="card-body">Sites institucionais e landing pages personalizadas com foco em clareza, velocidade e design responsivo.</p>
+                <ul class="card-features">
+                  <li>Design moderno e responsivo</li>
+                  <li>Suporte do projeto ao lançamento</li>
+                  <li>Autoridade digital imediata</li>
+                </ul>
+                <span class="card-idx" aria-hidden="true">01 / 04</span>
+              </div>
+            </div>
+
+            <div class="card" role="article" aria-label="02 de 04: Automação para WhatsApp">
+              <div class="card-bg" aria-hidden="true"><img src="assets/service-whatsapp.jpg" alt="" loading="lazy" /></div>
+              <div class="card-inner">
+                <span class="card-code">02</span>
+                <h3 class="card-title">Automação<br>WhatsApp</h3>
+                <p class="card-body">Fluxos de atendimento automatizado com respostas ágeis, triagem inteligente e registro no CRM.</p>
+                <ul class="card-features">
+                  <li>Atendimento com tom humano</li>
+                  <li>Direcionamento inteligente</li>
+                  <li>Integração com CRM</li>
+                </ul>
+                <span class="card-idx" aria-hidden="true">02 / 04</span>
+              </div>
+            </div>
+
+            <div class="card" role="article" aria-label="03 de 04: Marketing Digital">
+              <div class="card-inner">
+                <span class="card-code">03</span>
+                <h3 class="card-title">Marketing<br>Digital</h3>
+                <p class="card-body">Posicionamento claro, comunicação consistente e estrutura digital preparada para novos contatos.</p>
+                <ul class="card-features">
+                  <li>Diagnóstico do negócio</li>
+                  <li>Presença digital conectada</li>
+                  <li>Estratégia sem promessas irreais</li>
+                </ul>
+                <span class="card-idx" aria-hidden="true">03 / 04</span>
+              </div>
+            </div>
+
+            <div class="card" role="article" aria-label="04 de 04: CRM e Estratégias">
+              <div class="card-inner">
+                <span class="card-code">04</span>
+                <h3 class="card-title">CRM e<br>Estratégias</h3>
+                <p class="card-body">Processos comerciais com CRM para que nenhum contato fique sem resposta e sua equipe acompanhe cada oportunidade.</p>
+                <ul class="card-features">
+                  <li>Funil claro e rastreável</li>
+                  <li>Integração site + WhatsApp</li>
+                  <li>Histórico centralizado</li>
+                </ul>
+                <span class="card-idx" aria-hidden="true">04 / 04</span>
+              </div>
+            </div>
+
           </div>
-          <div class="trust-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="m9 12 2 2 4-4"/></svg>
-            <span>Compromisso</span>
+
+          <div class="deck-hint" aria-hidden="true">
+            <span class="deck-hint__rule"></span>
+            <span class="deck-hint__text">arrastar para explorar</span>
+            <span class="deck-hint__rule"></span>
+          </div>
+
+          <div class="deck-dots" id="deckDots" role="tablist" aria-label="Card atual">
+            <button class="deck-dot is-active" role="tab" aria-selected="true"  aria-label="Card 1" data-dot="0"></button>
+            <button class="deck-dot"            role="tab" aria-selected="false" aria-label="Card 2" data-dot="1"></button>
+            <button class="deck-dot"            role="tab" aria-selected="false" aria-label="Card 3" data-dot="2"></button>
+            <button class="deck-dot"            role="tab" aria-selected="false" aria-label="Card 4" data-dot="3"></button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Interactive Solutions Workbench -->
-    <section class="section solutions" id="solucoes">
-      <div class="container">
-        <div class="solutions__head">
-          <h2 class="section-title">
-            Tecnologia que conecta.<br />
-            <span class="text-accent">Estratégia que transforma.</span>
-          </h2>
-          <p class="section-lead">
-            Cada frente de atuação é desenhada para a realidade do seu negócio. Selecione uma solução abaixo para ver como estruturamos a entrega na prática.
-          </p>
+    <!-- ── Roster / Principles ─────────────────────────────── -->
+    <section class="s-roster" id="roster" aria-label="Princípios FR TECH">
+      <div class="roster-bg" aria-hidden="true"><img src="assets/logo-bg.jpg" alt="" loading="lazy" /></div>
+      <div class="roster-inner">
+        <div class="roster-head">
+          <span class="section-label">03 — Princípios</span>
+          <h2 class="roster-heading">O que nos orienta.</h2>
         </div>
 
-        <!-- Clipped-Overlay Segmented Tabs (Emil Kowalski tab pattern) -->
-        <div class="tabs-shell" data-tabs-root>
-          <div class="tabs-track" role="tablist" aria-label="Soluções da FR TECH">
-            <button class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panel-sites" id="tab-sites" data-tab="sites">
-              Sites e Landing Pages
-            </button>
-            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-whatsapp" id="tab-whatsapp" data-tab="whatsapp">
-              Automação para WhatsApp
-            </button>
-            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-marketing" id="tab-marketing" data-tab="marketing">
-              Marketing Digital
-            </button>
-            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-crm" id="tab-crm" data-tab="crm">
-              CRM e Estratégias
-            </button>
-            <div class="tabs-pill" aria-hidden="true"></div>
-          </div>
-        </div>
-
-        <!-- Interactive 3D Stage + Solution Details -->
-        <div class="workbench">
-          <!-- Left: Editorial Details -->
-          <div class="workbench__details">
-            <article class="solution-panel is-active" id="panel-sites" role="tabpanel" aria-labelledby="tab-sites" tabindex="0">
-              <h3>Sua marca online com ainda mais <span class="text-accent">profissionalismo.</span></h3>
-              <p class="solution-copy">
-                Desenvolvemos sites institucionais e landing pages personalizadas com foco em clareza, velocidade, design responsivo e acompanhamento completo do projeto ao lançamento.
-              </p>
-              <ul class="detail-list">
-                <li>
-                  <span class="detail-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                  </span>
-                  <div>
-                    <strong>Sites institucionais e Landing Pages personalizadas</strong>
-                    <span>Arquitetura pensada para apresentar sua empresa com autoridade.</span>
-                  </div>
-                </li>
-                <li>
-                  <span class="detail-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
-                  </span>
-                  <div>
-                    <strong>Design moderno e responsivo</strong>
-                    <span>Experiência consistente em celular, tablet e desktop.</span>
-                  </div>
-                </li>
-                <li>
-                  <span class="detail-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                  </span>
-                  <div>
-                    <strong>Suporte completo do projeto ao lançamento</strong>
-                    <span>Comunicação transparente em todas as etapas de entrega.</span>
-                  </div>
-                </li>
-              </ul>
-              <a href="#contato" class="btn-pill btn-pill--whatsapp" data-select-service="Sites e Landing Pages">
-                <span class="whatsapp-dot" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.313.391-.453.516-.156.141-.313.297-.141.594.172.297.766 1.266 1.641 2.047 1.125 1 2.078 1.313 2.375 1.469.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.703.813 2 .953.297.141.484.219.563.344.078.125.078.719-.172 1.422z"/></svg>
-                </span>
-                <span><strong>Fale conosco</strong> <small>e solicite um orçamento!</small></span>
-              </a>
-            </article>
-
-            <article class="solution-panel" id="panel-whatsapp" role="tabpanel" aria-labelledby="tab-whatsapp" tabindex="-1" hidden>
-              <h3>Seu atendimento mais eficiente, sua empresa <span class="text-accent">mais forte.</span></h3>
-              <p class="solution-copy">
-                Estruturamos fluxos de atendimento automatizado para WhatsApp com respostas ágeis, triagem inteligente e registro organizado no CRM para sua equipe comercial ganhar clareza.
-              </p>
-              <ul class="detail-list">
-                <li>
-                  <span class="detail-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                  </span>
-                  <div>
-                    <strong>Atendimento automatizado com tom humano</strong>
-                    <span>Recepção imediata sem perder a proximidade com o cliente.</span>
-                  </div>
-                </li>
-                <li>
-                  <span class="detail-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                  </span>
-                  <div>
-                    <strong>Respostas rápidas e direcionamento de clientes</strong>
-                    <span>Encaminhamento para o setor ou responsável adequado.</span>
-                  </div>
-                </li>
-                <li>
-                  <span class="detail-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                  </span>
-                  <div>
-                    <strong>Organização de leads com CRM</strong>
-                    <span>Histórico centralizado para acompanhar cada oportunidade.</span>
-                  </div>
-                </li>
-              </ul>
-              <a href="#contato" class="btn-pill btn-pill--whatsapp" data-select-service="Automação para WhatsApp">
-                <span class="whatsapp-dot" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.313.391-.453.516-.156.141-.313.297-.141.594.172.297.766 1.266 1.641 2.047 1.125 1 2.078 1.313 2.375 1.469.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.703.813 2 .953.297.141.484.219.563.344.078.125.078.719-.172 1.422z"/></svg>
-                </span>
-                <span><strong>Fale conosco</strong> <small>e automatize seu atendimento!</small></span>
-              </a>
-            </article>
-
-            <article class="solution-panel" id="panel-marketing" role="tabpanel" aria-labelledby="tab-marketing" tabindex="-1" hidden>
-              <h3>Mais visibilidade com <span class="text-accent">estratégia real.</span></h3>
-              <p class="solution-copy">
-                Fortalecemos a presença online da sua empresa conectando posicionamento claro, comunicação consistente e estrutura digital preparada para receber novos contatos.
-              </p>
-              <ul class="detail-list">
-                <li>
-                  <span class="detail-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-                  </span>
-                  <div>
-                    <strong>Posicionamento e presença digital</strong>
-                    <span>Comunicação alinhada à identidade e ao momento da empresa.</span>
-                  </div>
-                </li>
-                <li>
-                  <span class="detail-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                  </span>
-                  <div>
-                    <strong>Transparência sem promessas irreais</strong>
-                    <span>Trabalho sério focado em estratégia, consistência e execução.</span>
-                  </div>
-                </li>
-              </ul>
-              <a href="#contato" class="btn-pill btn-pill--whatsapp" data-select-service="Marketing Digital">
-                <span class="whatsapp-dot" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.313.391-.453.516-.156.141-.313.297-.141.594.172.297.766 1.266 1.641 2.047 1.125 1 2.078 1.313 2.375 1.469.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.703.813 2 .953.297.141.484.219.563.344.078.125.078.719-.172 1.422z"/></svg>
-                </span>
-                <span><strong>Fale conosco</strong> <small>sobre sua presença digital!</small></span>
-              </a>
-            </article>
-
-            <article class="solution-panel" id="panel-crm" role="tabpanel" aria-labelledby="tab-crm" tabindex="-1" hidden>
-              <h3>Relacionamento organizado do primeiro contato à <span class="text-accent">parceria.</span></h3>
-              <p class="solution-copy">
-                Estruturamos processos comerciais com CRM para que nenhum contato fique sem resposta e sua equipe acompanhe cada oportunidade com clareza.
-              </p>
-              <ul class="detail-list">
-                <li>
-                  <span class="detail-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                  </span>
-                  <div>
-                    <strong>Funil claro e rastreável</strong>
-                    <span>Etapas visíveis de atendimento, proposta e acompanhamento.</span>
-                  </div>
-                </li>
-                <li>
-                  <span class="detail-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                  </span>
-                  <div>
-                    <strong>Integração com site e WhatsApp</strong>
-                    <span>Contatos captados já entram classificados no fluxo.</span>
-                  </div>
-                </li>
-              </ul>
-              <a href="#contato" class="btn-pill btn-pill--whatsapp" data-select-service="CRM e Estratégias">
-                <span class="whatsapp-dot" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.313.391-.453.516-.156.141-.313.297-.141.594.172.297.766 1.266 1.641 2.047 1.125 1 2.078 1.313 2.375 1.469.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.703.813 2 .953.297.141.484.219.563.344.078.125.078.719-.172 1.422z"/></svg>
-                </span>
-                <span><strong>Fale conosco</strong> <small>e organize seu comercial!</small></span>
-              </a>
-            </article>
-          </div>
-
-          <!-- Right: 3D Interactive Mechanism Stage -->
-          <div class="stage-perspective">
-            <div class="stage-3d" id="stage3d">
-              <div class="stage-3d__chrome">
-                <div class="stage-3d__dots" aria-hidden="true">
-                  <span></span><span></span><span></span>
-                </div>
-                <span class="stage-3d__label" id="stageLabel">Demonstração ilustrativa · Sites e Landing Pages</span>
-              </div>
-
-              <!-- Stage View 1: Sites -->
-              <div class="stage-view is-active" data-stage="sites">
-                <div class="device-switcher">
-                  <button type="button" class="device-btn is-active" data-device="desktop">Desktop</button>
-                  <button type="button" class="device-btn" data-device="mobile">Mobile</button>
-                </div>
-                <div class="site-mockup" id="siteMockup" data-device="desktop">
-                  <div class="site-mockup__bar">
-                    <span class="mockup-logo">FR TECH</span>
-                    <span class="mockup-cta">Solicitar orçamento</span>
-                  </div>
-                  <div class="site-mockup__body">
-                    <div class="mockup-col">
-                      <span class="mockup-line mockup-line--accent"></span>
-                      <span class="mockup-line mockup-line--lg"></span>
-                      <span class="mockup-line mockup-line--md"></span>
-                      <span class="mockup-pill"></span>
-                    </div>
-                    <div class="mockup-card-3d">
-                      <img src="assets/logo-bg.jpg" alt="Identidade visual FR TECH" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Stage View 2: WhatsApp Simulator -->
-              <div class="stage-view" data-stage="whatsapp" hidden>
-                <div class="wa-scenarios">
-                  <button type="button" class="scenario-btn is-active" data-scenario="orcamento">Pedir orçamento</button>
-                  <button type="button" class="scenario-btn" data-scenario="suporte">Tirar dúvida</button>
-                </div>
-                <div class="wa-chat" id="waChat" aria-live="polite">
-                  <div class="wa-msg wa-msg--in">Olá! Gostaria de saber como funciona um site para minha empresa.</div>
-                  <div class="wa-msg wa-msg--bot">Olá! Bem-vindo à FR TECH. Para agilizar seu atendimento, qual solução você procura?</div>
-                  <div class="wa-msg wa-msg--crm">
-                    <span class="crm-badge">CRM</span>
-                    <span>Lead registrado em <strong>Qualificação → Sites e Landing Pages</strong></span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Stage View 3: Marketing -->
-              <div class="stage-view" data-stage="marketing" hidden>
-                <div class="flow-diagram">
-                  <div class="flow-step">
-                    <span class="flow-step__num">01</span>
-                    <div>
-                      <strong>Diagnóstico do negócio</strong>
-                      <p>Entendimento do público e da proposta de valor.</p>
-                    </div>
-                  </div>
-                  <div class="flow-step">
-                    <span class="flow-step__num">02</span>
-                    <div>
-                      <strong>Estrutura digital consistente</strong>
-                      <p>Página rápida, clara e alinhada à marca.</p>
-                    </div>
-                  </div>
-                  <div class="flow-step">
-                    <span class="flow-step__num">03</span>
-                    <div>
-                      <strong>Presença conectada</strong>
-                      <p>Integração entre divulgação, site e atendimento.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Stage View 4: CRM -->
-              <div class="stage-view" data-stage="crm" hidden>
-                <div class="crm-board">
-                  <div class="crm-col">
-                    <span class="crm-col__title">Entrada</span>
-                    <div class="crm-ticket">Contato via site</div>
-                    <div class="crm-ticket">Mensagem WhatsApp</div>
-                  </div>
-                  <div class="crm-col">
-                    <span class="crm-col__title">Triagem</span>
-                    <div class="crm-ticket crm-ticket--accent">Escopo identificado</div>
-                  </div>
-                  <div class="crm-col">
-                    <span class="crm-col__title">Proposta</span>
-                    <div class="crm-ticket">Reunião agendada</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- About / Purpose / Mission / Vision -->
-    <section class="section about" id="sobre">
-      <div class="container about__layout">
-        <div class="about__portrait">
-          <img
-            src="assets/about-portrait.jpg"
-            alt="Ambiente de trabalho FR TECH com notebook, caneca e caderno personalizados"
-            width="960"
-            height="1280"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-
-        <div class="about__body">
-          <h2 class="section-title">
-            Tecnologia como ferramenta.<br />
-            <span class="text-accent">Confiança como base.</span>
-          </h2>
-          <blockquote class="about__manifesto">
-            “Minha visão para a FR TECH é que ela não seja percebida como mais uma empresa que vende sites e anúncios, mas como uma parceira tecnológica que outras empresas procuram quando desejam evoluir e crescer.”
-          </blockquote>
-
-          <div class="pmv-tabs" role="tablist" aria-label="Propósito, Missão e Visão">
-            <button type="button" class="pmv-tab is-active" role="tab" aria-selected="true" data-pmv="proposito">Propósito</button>
-            <button type="button" class="pmv-tab" role="tab" aria-selected="false" data-pmv="missao">Missão</button>
-            <button type="button" class="pmv-tab" role="tab" aria-selected="false" data-pmv="visao">Visão</button>
-          </div>
-
-          <div class="pmv-stage" id="pmvStage" aria-live="polite">
-            <p class="pmv-question" id="pmvQuestion">Por que existimos?</p>
-            <p class="pmv-answer" id="pmvAnswer">
-              Conectar empresas a novas oportunidades por meio da tecnologia, facilitando seu crescimento, fortalecendo sua presença digital e contribuindo para sua evolução no mercado.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Brand Positioning Statement Band -->
-    <section class="brand-band" aria-label="Posicionamento FR TECH">
-      <img src="assets/logo-bg.jpg" alt="" class="brand-band__bg" aria-hidden="true" loading="lazy" decoding="async" />
-      <div class="container brand-band__content">
-        <p class="brand-band__statement">
-          Que a tecnologia seja nossa ferramenta, a confiança seja nossa base e o <span class="text-accent">crescimento seja nossa construção.</span>
-        </p>
-      </div>
-    </section>
-
-    <!-- Principles Ledger -->
-    <section class="section principles" id="principios">
-      <div class="container principles__layout">
-        <div class="principles__intro">
-          <h2 class="section-title">Princípios que orientam <span class="text-accent">cada decisão</span></h2>
-          <p>
-            Não prometemos resultados que dependem de fatores externos, como garantir determinado número de clientes ou vendas. Prometemos profissionalismo, estratégia, transparência e dedicação.
-          </p>
-        </div>
-
-        <ol class="principles__list">
-          <li>
-            <span class="principle-num">01</span>
-            <div>
-              <h3>Transparência e confiança</h3>
-              <p>Construímos relacionamentos baseados na honestidade, comunicação clara e responsabilidade.</p>
-            </div>
+        <ol class="roster-list">
+          <li class="roster-item">
+            <span class="roster-num">01</span>
+            <span class="roster-name">Transparência e confiança</span>
+            <span class="roster-note">Base de tudo</span>
           </li>
-          <li>
-            <span class="principle-num">02</span>
-            <div>
-              <h3>Compromisso com a qualidade</h3>
-              <p>Entregamos soluções eficientes, funcionais e alinhadas às necessidades reais de cada cliente.</p>
-            </div>
+          <li class="roster-item">
+            <span class="roster-num">02</span>
+            <span class="roster-name">Compromisso com a qualidade</span>
+            <span class="roster-note">Sem atalhos</span>
           </li>
-          <li>
-            <span class="principle-num">03</span>
-            <div>
-              <h3>Inovação constante</h3>
-              <p>Acompanhamos a evolução tecnológica para oferecer soluções modernas e estratégicas.</p>
-            </div>
+          <li class="roster-item">
+            <span class="roster-num">03</span>
+            <span class="roster-name">Inovação constante</span>
+            <span class="roster-note">Sempre à frente</span>
           </li>
-          <li>
-            <span class="principle-num">04</span>
-            <div>
-              <h3>Excelência no atendimento</h3>
-              <p>Valorizamos cada cliente, oferecendo atenção, respeito e acompanhamento próximo.</p>
-            </div>
+          <li class="roster-item">
+            <span class="roster-num">04</span>
+            <span class="roster-name">Excelência no atendimento</span>
+            <span class="roster-note">Próximos de você</span>
           </li>
-          <li>
-            <span class="principle-num">05</span>
-            <div>
-              <h3>Responsabilidade</h3>
-              <p>Conduzimos cada projeto com seriedade, dedicação e comprometimento.</p>
-            </div>
+          <li class="roster-item">
+            <span class="roster-num">05</span>
+            <span class="roster-name">Responsabilidade</span>
+            <span class="roster-note">Palavra dada</span>
           </li>
-          <li>
-            <span class="principle-num">06</span>
-            <div>
-              <h3>Crescimento compartilhado</h3>
-              <p>Acreditamos que o sucesso dos nossos clientes também representa o nosso sucesso.</p>
-            </div>
+          <li class="roster-item">
+            <span class="roster-num">06</span>
+            <span class="roster-name">Crescimento compartilhado</span>
+            <span class="roster-note">Juntos</span>
           </li>
         </ol>
       </div>
     </section>
 
-    <!-- Contact Section -->
-    <section class="section contact" id="contato">
-      <div class="container contact__grid">
-        <div class="contact__info">
-          <h2 class="section-title">Tecnologia e estratégia para o seu negócio <span class="text-accent">ir mais longe.</span></h2>
-          <p>
-            Conte sobre o momento atual da sua empresa. Vamos analisar suas necessidades e propor uma solução digital sob medida — sem fórmulas prontas.
-          </p>
-          <ul class="contact__commitments">
-            <li>Excelência técnica e qualidade na execução</li>
-            <li>Relacionamento, estratégia comercial e experiência do cliente</li>
-            <li>Soluções pensadas para agregar valor real ao negócio</li>
-          </ul>
+    <!-- ── Contact + Dates Table ───────────────────────────── -->
+    <section class="s-contact" id="contact" aria-label="Contato e histórico FR TECH">
+      <div class="contact-inner">
 
-          <div class="contact__channels">
-            <a href="https://wa.me/5547984486727" class="contact__channel-link" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.313.391-.453.516-.156.141-.313.297-.141.594.172.297.766 1.266 1.641 2.047 1.125 1 2.078 1.313 2.375 1.469.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.703.813 2 .953.297.141.484.219.563.344.078.125.078.719-.172 1.422z"/></svg>
+        <!-- Left: form -->
+        <div class="contact-left">
+          <span class="section-label">04 — Contato</span>
+          <h2 class="contact-heading">Vamos crescer juntos?</h2>
+          <p class="contact-lede">Conte sobre o momento atual da sua empresa. Sem fórmulas prontas.</p>
+
+          <div class="contact-channels">
+            <a href="https://wa.me/5547984486727" class="channel-link" target="_blank" rel="noopener noreferrer"
+               aria-label="WhatsApp: (47) 98448-6727">
+              <span class="channel-icon channel-icon--wa" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.313.391-.453.516-.156.141-.313.297-.141.594.172.297.766 1.266 1.641 2.047 1.125 1 2.078 1.313 2.375 1.469.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.703.813 2 .953.297.141.484.219.563.344.078.125.078.719-.172 1.422z"/></svg>
+              </span>
               <span>(47) 98448-6727</span>
             </a>
-            <a href="mailto:fr.inovacaoconect@gmail.com" class="contact__channel-link">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <a href="mailto:fr.inovacaoconect@gmail.com" class="channel-link"
+               aria-label="E-mail: fr.inovacaoconect@gmail.com">
+              <span class="channel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              </span>
               <span>fr.inovacaoconect@gmail.com</span>
             </a>
           </div>
+
+          <form class="contact-form" id="contactForm" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="name">Seu nome <span aria-hidden="true">*</span></label>
+                <input type="text" id="name" name="name" placeholder="Ex.: Mariana Silva" autocomplete="name" required />
+                <span class="field-error" id="nameError" role="alert"></span>
+              </div>
+              <div class="form-group">
+                <label for="company">Empresa</label>
+                <input type="text" id="company" name="company" placeholder="Nome da empresa" autocomplete="organization" />
+                <span class="field-error" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="service">Solução de interesse</label>
+              <select id="service" name="service">
+                <option value="Sites e Landing Pages">Criação de Sites e Landing Pages</option>
+                <option value="Automação para WhatsApp">Automação para WhatsApp</option>
+                <option value="Marketing Digital">Marketing Digital</option>
+                <option value="CRM e Estratégias">CRM e Estratégias</option>
+                <option value="Outro / Parceria Tecnológica">Outro / Parceria Tecnológica</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="message">Sobre o seu projeto <span aria-hidden="true">*</span></label>
+              <textarea id="message" name="message" rows="4"
+                        placeholder="Conte brevemente qual desafio você quer resolver..." required></textarea>
+              <span class="field-error" id="messageError" role="alert"></span>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-submit" id="submitBtn">
+                <span class="btn-submit__label">Enviar mensagem</span>
+              </button>
+            </div>
+
+            <div class="form-feedback" id="formFeedback" role="status" aria-live="polite" hidden></div>
+          </form>
         </div>
 
-        <form class="contact__form spotlight-card shimmer-card" id="contactForm" novalidate>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="name">Seu nome *</label>
-              <input type="text" id="name" name="name" placeholder="Ex.: Mariana Silva" autocomplete="name" required />
-              <span class="field-error" id="nameError" role="alert"></span>
-            </div>
-            <div class="form-group">
-              <label for="company">Empresa</label>
-              <input type="text" id="company" name="company" placeholder="Nome da empresa" autocomplete="organization" />
-              <span class="field-error" aria-hidden="true"></span>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="service">Solução de interesse</label>
-            <select id="service" name="service">
-              <option value="Sites e Landing Pages">Criação de Sites e Landing Pages</option>
-              <option value="Automação para WhatsApp">Automação para WhatsApp</option>
-              <option value="Marketing Digital">Marketing Digital</option>
-              <option value="CRM e Estratégias">CRM e Estratégias</option>
-              <option value="Outro / Parceria Tecnológica">Outro / Parceria Tecnológica</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="message">Sobre o seu projeto *</label>
-            <textarea id="message" name="message" rows="4" placeholder="Conte brevemente qual desafio você quer resolver..." required></textarea>
-            <span class="field-error" id="messageError" role="alert"></span>
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" class="btn-submit" id="submitBtn">
-              <span class="btn-submit__label">Enviar mensagem</span>
-            </button>
-          </div>
-
-          <div class="form-feedback" id="formFeedback" role="status" aria-live="polite" hidden></div>
-        </form>
+        <!-- Right: dates table -->
+        <div class="contact-right">
+          <div class="contact-photo" aria-hidden="true"><img src="assets/hero-team.jpg" alt="" loading="lazy" /></div>
+          <table class="dates-table" aria-label="Histórico de entregas FR TECH">
+            <thead>
+              <tr>
+                <th scope="col">Período</th>
+                <th scope="col">Solução</th>
+                <th scope="col">Entregas</th>
+                <th scope="col">Foco</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="dates-year">2023</td>
+                <td>Sites e LP</td>
+                <td>8 projetos</td>
+                <td class="dates-note">Presença digital</td>
+              </tr>
+              <tr>
+                <td class="dates-year">2024</td>
+                <td>Automação WhatsApp</td>
+                <td>12 integrações</td>
+                <td class="dates-note">Atendimento</td>
+              </tr>
+              <tr>
+                <td class="dates-year">2024</td>
+                <td>Marketing Digital</td>
+                <td>6 estratégias</td>
+                <td class="dates-note">Posicionamento</td>
+              </tr>
+              <tr>
+                <td class="dates-year">2025</td>
+                <td>CRM e Estratégias</td>
+                <td>5 implementações</td>
+                <td class="dates-note">Gestão comercial</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
-  </main>
 
-  <footer class="footer">
-    <div class="container footer__grid">
-      <div class="footer__col footer__col--brand">
-        <div class="footer__brand-lock">
-          <strong class="footer__brand-name">FR TECH</strong>
-          <span class="footer__brand-sub">Inovação Conectada</span>
+    <!-- ── Close ───────────────────────────────────────────── -->
+    <section class="s-close" aria-label="Encerramento FR TECH">
+      <div class="close-bg" aria-hidden="true"><img src="assets/founders.jpg" alt="" loading="lazy" /></div>
+      <div class="close-inner">
+        <div class="close-copy">
+          <h2 class="close-heading">Pronto para o próximo passo?</h2>
+          <p class="close-fine">Que a tecnologia seja nossa ferramenta, a confiança nossa base e o crescimento nossa construção.</p>
         </div>
-        <p class="footer__brand-desc">Parceira tecnológica para empresas que desejam evoluir com solidez e crescer com estratégia.</p>
+        <div class="close-actions">
+          <a href="https://wa.me/5547984486727" class="btn-primary btn-wa"
+             target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="17" height="17" aria-hidden="true"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.313.391-.453.516-.156.141-.313.297-.141.594.172.297.766 1.266 1.641 2.047 1.125 1 2.078 1.313 2.375 1.469.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.703.813 2 .953.297.141.484.219.563.344.078.125.078.719-.172 1.422z"/></svg>
+            Falar no WhatsApp
+          </a>
+          <a href="mailto:fr.inovacaoconect@gmail.com" class="btn-ghost">Enviar e-mail</a>
+        </div>
       </div>
 
-      <div class="footer__col">
-        <span class="footer__heading">Soluções</span>
-        <nav aria-label="Soluções FR TECH">
-          <a href="#solucoes">Sites e Landing Pages</a>
-          <a href="#solucoes">Automação para WhatsApp</a>
-          <a href="#solucoes">Marketing Digital</a>
-          <a href="#solucoes">CRM e Estratégias</a>
-        </nav>
+      <div class="close-footer">
+        <span class="close-footer__legal">© <span id="footerYear"></span> FR TECH · Todos os direitos reservados</span>
+        <span class="close-footer__tagline">Tecnologia que conecta. Estratégia que transforma.</span>
       </div>
 
-      <div class="footer__col">
-        <span class="footer__heading">Empresa</span>
-        <nav aria-label="Empresa FR TECH">
-          <a href="#sobre">Sobre a FR TECH</a>
-          <a href="#principios">Princípios</a>
-          <a href="#contato">Fale Conosco</a>
-        </nav>
+      <div class="close-wm-wrap" aria-hidden="true">
+        <span class="close-wm">FR TECH</span>
       </div>
+    </section>
 
-      <div class="footer__col">
-        <span class="footer__heading">Contato</span>
-        <a href="https://wa.me/5547984486727" target="_blank" rel="noopener noreferrer" class="footer__contact-link">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.344-5.141-4.547-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.313.391-.453.516-.156.141-.313.297-.141.594.172.297.766 1.266 1.641 2.047 1.125 1 2.078 1.313 2.375 1.469.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.703.813 2 .953.297.141.484.219.563.344.078.125.078.719-.172 1.422z"/></svg>
-          WhatsApp
-        </a>
-        <a href="mailto:fr.inovacaoconect@gmail.com" class="footer__contact-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-          fr.inovacaoconect@gmail.com
-        </a>
-      </div>
-    </div>
-
-    <div class="footer__bottom">
-      <div class="container footer__bottom-inner">
-        <p class="footer__legal">© <span id="footerYear"></span> FR TECH · Todos os direitos reservados</p>
-        <p class="footer__tagline">Tecnologia que conecta. Estratégia que transforma.</p>
-      </div>
-    </div>
-  </footer>
+  </main>
 
   <script src="script.js"></script>
 </body>

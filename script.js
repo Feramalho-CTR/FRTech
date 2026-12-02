@@ -1,32 +1,15 @@
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (prefersReducedMotion) document.documentElement.classList.add('reduced-motion');
 
-  // 0. Header glass-on-scroll
-  const header = document.getElementById('header');
-  if (header) {
-    const onScroll = () => {
-      header.classList.toggle('is-scrolled', window.scrollY > 20);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  }
+  // ── Copyright year ───────────────────────────────────────
+  const footerYear = document.getElementById('footerYear');
+  if (footerYear) footerYear.textContent = new Date().getFullYear();
 
-  // 0b. Spotlight cursor tracking on .spotlight-card elements
-  if (finePointer) {
-    document.querySelectorAll('.spotlight-card').forEach((card) => {
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-      });
-    });
-  }
-
-  // 1. Mobile Navigation
+  // ── Mobile nav ──────────────────────────────────────────
   const menuToggle = document.getElementById('menuToggle');
-  const nav = document.getElementById('nav');
-  const navLinks = document.querySelectorAll('.nav a');
+  const nav        = document.getElementById('nav');
+  const navLinks   = document.querySelectorAll('.nav a');
 
   const closeMenu = () => {
     if (!nav || !menuToggle) return;
@@ -39,243 +22,299 @@ document.addEventListener('DOMContentLoaded', () => {
       const isOpen = nav.classList.toggle('is-open');
       menuToggle.setAttribute('aria-expanded', String(isOpen));
     });
-
-    navLinks.forEach((link) => {
-      link.addEventListener('click', closeMenu);
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+    navLinks.forEach((l) => l.addEventListener('click', closeMenu));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
         closeMenu();
         menuToggle.focus();
       }
     });
   }
 
-  // 2. Sliding-Pill Solution Tabs & Stage Views
-  const tabsTrack = document.querySelector('.tabs-track');
-  const tabsPill = tabsTrack ? tabsTrack.querySelector('.tabs-pill') : null;
-  const tabButtons = document.querySelectorAll('.tab-btn');
-  const panels = document.querySelectorAll('.solution-panel');
-  const stageViews = document.querySelectorAll('.stage-view');
-  const stageLabel = document.getElementById('stageLabel');
+  // ── Portal scroll engine ─────────────────────────────────
+  const heroEl   = document.getElementById('hero');
+  const panelL   = document.getElementById('heroPanelL');
+  const panelR   = document.getElementById('heroPanelR');
+  const bgImg    = document.getElementById('heroBgImg');
+  const duotone  = document.getElementById('heroDuotone');
+  const dotL     = document.getElementById('heroDotL');
+  const dotR     = document.getElementById('heroDotR');
+  const wordmark = document.getElementById('heroWordmark');
+  const wmL      = document.getElementById('wmL');
+  const wmR      = document.getElementById('wmR');
 
-  const stageLabels = {
-    sites: 'Demonstração ilustrativa · Sites e Landing Pages',
-    whatsapp: 'Simulação ilustrativa · Automação para WhatsApp',
-    marketing: 'Estrutura estratégica · Marketing Digital',
-    crm: 'Fluxo ilustrativo · CRM e Estratégias',
-  };
+  if (!prefersReducedMotion && heroEl && panelL && panelR) {
+    let rafPending = false;
 
-  const updatePillPosition = (activeBtn, animate = true) => {
-    if (!tabsPill || !activeBtn) return;
-    if (!animate) tabsPill.style.transition = 'none';
-    tabsPill.style.left = `${activeBtn.offsetLeft}px`;
-    tabsPill.style.top = `${activeBtn.offsetTop}px`;
-    tabsPill.style.width = `${activeBtn.offsetWidth}px`;
-    tabsPill.style.height = `${activeBtn.offsetHeight}px`;
-    if (!animate) requestAnimationFrame(() => { tabsPill.style.transition = ''; });
-  };
+    const getProgress = () => {
+      const heroH    = heroEl.offsetHeight;
+      const scrollable = heroH - window.innerHeight;
+      return scrollable > 0 ? Math.max(0, Math.min(1, window.scrollY / scrollable)) : 0;
+    };
 
-  const activateSolutionTab = (targetBtn) => {
-    const key = targetBtn.dataset.tab;
-    if (!key) return;
+    const applyPortal = () => {
+      rafPending = false;
+      const p = getProgress();
 
-    tabButtons.forEach((btn) => {
-      const isTarget = btn === targetBtn;
-      btn.classList.toggle('is-active', isTarget);
-      btn.setAttribute('aria-selected', String(isTarget));
-    });
+      /* Panels slide outward past their own width */
+      const panelW = panelL.offsetWidth;
+      const travel = panelW + 20;
+      panelL.style.transform = `translateX(${-p * travel}px)`;
+      panelR.style.transform = `translateX(${p  * travel}px)`;
 
-    updatePillPosition(targetBtn);
+      /* Background un-zooms to scale(1) */
+      if (bgImg) bgImg.style.transform = `scale(${1.08 - p * 0.08})`;
 
-    panels.forEach((panel) => {
-      const matches = panel.id === `panel-${key}`;
-      panel.hidden = !matches;
-      panel.classList.toggle('is-active', matches);
-      panel.tabIndex = matches ? 0 : -1;
-    });
+      /* Duotone wash fades in subtly */
+      if (duotone) duotone.style.opacity = p * 0.18;
 
-    stageViews.forEach((view) => {
-      const matches = view.dataset.stage === key;
-      view.hidden = !matches;
-      view.classList.toggle('is-active', matches);
-    });
+      /* Dots: travel from center to opposite corners */
+      const stageW  = window.innerWidth;
+      const stageH  = window.innerHeight;
+      const dxTarget = stageW * 0.42;
+      const dyTarget = stageH * 0.38;
+      if (dotL) dotL.style.transform = `translate(${-p * dxTarget}px, ${-p * dyTarget}px)`;
+      if (dotR) dotR.style.transform = `translate(${p  * dxTarget}px, ${p  * dyTarget}px)`;
 
-    if (stageLabel && stageLabels[key]) {
-      stageLabel.textContent = stageLabels[key];
-    }
-  };
+      /* Wordmark: tighten tracking, scale up, then fade */
+      if (wordmark && wmL && wmR) {
+        const pLs = Math.min(1, p / 0.6);   /* 0→1 as p goes 0→0.6 */
+        const pSc = Math.min(1, p / 0.5);   /* 0→1 as p goes 0→0.5 */
+        const pFd = p < 0.72 ? 0 : (p - 0.72) / 0.28;
 
-  if (tabButtons.length > 0) {
-    const initialTab = document.querySelector('.tab-btn.is-active') || tabButtons[0];
-    requestAnimationFrame(() => updatePillPosition(initialTab, false));
+        const tracking   =  0.08 - pLs * 0.10;   /* 0.08em → -0.02em */
+        const scaleVal   =  1    + pSc * 0.42;    /* 1 → 1.42 */
+        const opacityVal =  1    - pFd;
 
-    window.addEventListener('resize', () => {
-      const current = document.querySelector('.tab-btn.is-active');
-      if (current) updatePillPosition(current, false);
-    });
+        wordmark.style.letterSpacing = `${tracking}em`;
+        wordmark.style.transform     = `translate(-50%, -50%) scale(${scaleVal})`;
+        wordmark.style.opacity       = opacityVal;
 
-    tabButtons.forEach((btn) => {
-      btn.addEventListener('click', () => activateSolutionTab(btn));
-    });
-
-    tabButtons.forEach((btn, i) => {
-      btn.addEventListener('keydown', (e) => {
-        let next = -1;
-        if (e.key === 'ArrowRight') next = (i + 1) % tabButtons.length;
-        else if (e.key === 'ArrowLeft') next = (i - 1 + tabButtons.length) % tabButtons.length;
-        else if (e.key === 'Home') next = 0;
-        else if (e.key === 'End') next = tabButtons.length - 1;
-        if (next >= 0) { e.preventDefault(); activateSolutionTab(tabButtons[next]); tabButtons[next].focus(); }
-      });
-    });
-  }
-
-  // 3. Responsive Preview Toggle (Sites Mockup)
-  const deviceButtons = document.querySelectorAll('.device-btn');
-  const siteMockup = document.getElementById('siteMockup');
-  deviceButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mode = btn.dataset.device;
-      if (!mode || !siteMockup) return;
-      deviceButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
-      siteMockup.setAttribute('data-device', mode);
-    });
-  });
-
-  // 4. Interactive WhatsApp + CRM Simulator
-  const scenarioButtons = document.querySelectorAll('.scenario-btn');
-  const waChat = document.getElementById('waChat');
-  const scenarios = {
-    orcamento: {
-      incoming: 'Olá! Gostaria de saber como funciona um site para minha empresa.',
-      bot: 'Olá! Bem-vindo à FR TECH. Para agilizar seu atendimento, qual solução você procura?',
-      crm: 'Qualificação → Sites e Landing Pages',
-    },
-    suporte: {
-      incoming: 'Oi! Já temos atendimento, mas queremos organizar os contatos no WhatsApp.',
-      bot: 'Perfeito! Vamos direcionar você para nossa equipe estruturar o fluxo e o CRM ideal.',
-      crm: 'Atendimento → Automação e CRM',
-    },
-  };
-
-  scenarioButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const key = btn.dataset.scenario;
-      const data = scenarios[key];
-      if (!data || !waChat) return;
-
-      scenarioButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
-
-      waChat.replaceChildren();
-      const createMsg = (cls, text, isCrm = false) => {
-        const div = document.createElement('div');
-        div.className = `wa-msg ${cls}`;
-        if (isCrm) {
-          const badge = document.createElement('span');
-          badge.className = 'crm-badge';
-          badge.textContent = 'CRM';
-          const span = document.createElement('span');
-          span.textContent = 'Lead registrado em ';
-          const strong = document.createElement('strong');
-          strong.textContent = text;
-          span.appendChild(strong);
-          div.append(badge, span);
-        } else {
-          div.textContent = text;
-        }
-        return div;
-      };
-
-      waChat.append(
-        createMsg('wa-msg--in', data.incoming),
-        createMsg('wa-msg--bot', data.bot),
-        createMsg('wa-msg--crm', data.crm, true)
-      );
-    });
-  });
-
-  // 5. Damped Spring 3D Perspective Tilt on Stage
-  const stage3d = document.getElementById('stage3d');
-  if (stage3d && finePointer && !prefersReducedMotion) {
-    let targetX = 0;
-    let targetY = 0;
-    let currentX = 0;
-    let currentY = 0;
-    let rafId = null;
-
-    const animateTilt = () => {
-      currentX += (targetX - currentX) * 0.12;
-      currentY += (targetY - currentY) * 0.12;
-
-      stage3d.style.transform = `rotateX(${currentX.toFixed(2)}deg) rotateY(${currentY.toFixed(2)}deg)`;
-
-      if (Math.abs(targetX - currentX) > 0.02 || Math.abs(targetY - currentY) > 0.02) {
-        rafId = requestAnimationFrame(animateTilt);
-      } else {
-        stage3d.style.transform = `rotateX(${targetX.toFixed(2)}deg) rotateY(${targetY.toFixed(2)}deg)`;
-        rafId = null;
+        /* Each half spreads outward from center */
+        const lW = wmL.offsetWidth || 0;
+        const rW = wmR.offsetWidth || 0;
+        wmL.style.transform = `translateX(${-p * lW * 0.5}px)`;
+        wmR.style.transform = `translateX(${p  * rW * 0.5}px)`;
       }
     };
 
-    const scheduleTilt = () => {
-      if (!rafId) rafId = requestAnimationFrame(animateTilt);
+    const onScroll = () => {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(applyPortal);
+      }
     };
 
-    stage3d.addEventListener('pointermove', (event) => {
-      const rect = stage3d.getBoundingClientRect();
-      const normX = (event.clientX - rect.left) / rect.width - 0.5;
-      const normY = (event.clientY - rect.top) / rect.height - 0.5;
-      targetY = normX * 7;
-      targetX = -normY * 6;
-      scheduleTilt();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    applyPortal();
+  }
+
+  // ── Statement figure parallax ────────────────────────────
+  const statementFig = document.getElementById('statementFig');
+  const statementSec = document.getElementById('statement');
+
+  if (!prefersReducedMotion && statementFig && statementSec) {
+    let rafFig = false;
+    const onScrollFig = () => {
+      if (rafFig) return;
+      rafFig = true;
+      requestAnimationFrame(() => {
+        rafFig = false;
+        const rect    = statementSec.getBoundingClientRect();
+        const center  = rect.top + rect.height / 2;
+        const offset  = (window.innerHeight / 2 - center) / window.innerHeight;
+        const dy  = offset * 60;
+        const rot = offset * 4 - 2;
+        statementFig.style.transform = `translateY(calc(-50% + ${dy}px)) rotate(${rot}deg)`;
+      });
+    };
+    window.addEventListener('scroll', onScrollFig, { passive: true });
+  }
+
+  // ── Throwable card deck ──────────────────────────────────
+  const deck     = document.getElementById('cardDeck');
+  const deckDots = document.getElementById('deckDots');
+
+  if (deck) {
+    const cards     = Array.from(deck.querySelectorAll('.card'));
+    const dotBtns   = deckDots ? Array.from(deckDots.querySelectorAll('.deck-dot')) : [];
+    const N         = cards.length;
+    let   topIdx    = 0;
+    let   throwing  = false;
+
+    /* zLevel 0 = top card (no visual offset), zLevel N-1 = furthest back */
+    const getZLevel = (cardIndex) => {
+      for (let i = 0; i < N; i++) {
+        if ((topIdx + i) % N === cardIndex) return i;
+      }
+      return 0;
+    };
+
+    const renderStack = (animate) => {
+      cards.forEach((card, ci) => {
+        const zLevel = getZLevel(ci);
+        const isTop  = zLevel === 0;
+        /* relI 0 = top (smallest offset), increases toward back */
+        const tx  = zLevel * 5;
+        const ty  = -zLevel * 3;
+        const rot = zLevel * 2;
+        const sc  = 1 - zLevel * 0.025;
+        const zi  = N - zLevel;
+
+        card.style.zIndex = zi;
+
+        if (!animate || isTop) {
+          /* Instant reposition (no transition) */
+          card.style.transition = 'none';
+          card.style.opacity    = '1';
+          card.style.transform  = `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${sc})`;
+        } else {
+          /* Remaining cards shuffle to new positions with easing */
+          card.style.transition = 'transform 400ms cubic-bezier(0.16,1,0.3,1), opacity 300ms';
+          card.style.opacity    = '1';
+          card.style.transform  = `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${sc})`;
+        }
+      });
+
+      dotBtns.forEach((dot, i) => {
+        const active = i === topIdx;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-selected', String(active));
+      });
+    };
+
+    renderStack(false);
+
+    const throwCard = (direction) => {
+      if (throwing) return;
+      throwing = true;
+      const topCard   = cards[topIdx];
+      const throwDist = deck.offsetWidth * 1.4;
+
+      topCard.style.transition = 'transform 400ms cubic-bezier(0.4,0,0.6,1), opacity 350ms';
+      topCard.style.transform  = `translateX(${direction * throwDist}px) rotate(${direction * 22}deg) scale(.9)`;
+      topCard.style.opacity    = '0';
+
+      setTimeout(() => {
+        topIdx = (topIdx + 1) % N;
+        renderStack(true);
+
+        /* Reset thrown card off-screen silently after re-stack */
+        setTimeout(() => {
+          topCard.style.transition = 'none';
+          topCard.style.opacity    = '1';
+          throwing = false;
+        }, 60);
+      }, 400);
+    };
+
+    /* Pointer drag */
+    let startX   = 0;
+    let currentDX = 0;
+    let dragging  = false;
+
+    deck.addEventListener('pointerdown', (e) => {
+      if (throwing) return;
+      dragging  = true;
+      startX    = e.clientX;
+      currentDX = 0;
+      deck.setPointerCapture(e.pointerId);
+      cards[topIdx].style.transition = 'none';
     });
 
-    stage3d.addEventListener('pointerleave', () => {
-      targetX = 0;
-      targetY = 0;
-      scheduleTilt();
+    deck.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      currentDX = e.clientX - startX;
+      const rot = (currentDX / 300) * 12;
+      const sc  = Math.min(1 + Math.abs(currentDX) / 1000, 1.04);
+      /* Top card base is 0,0 — drag is pure translation from that origin */
+      cards[topIdx].style.transform = `translate(${currentDX}px, 0px) rotate(${rot}deg) scale(${sc})`;
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      const threshold = deck.offsetWidth * 0.1;
+      if (Math.abs(currentDX) > threshold) {
+        throwCard(currentDX > 0 ? 1 : -1);
+      } else {
+        /* Snap top card back to its rest position (relI = 0, so tx=0, ty=0) */
+        const topCard = cards[topIdx];
+        topCard.style.transition = 'transform 360ms cubic-bezier(0.16,1,0.3,1)';
+        topCard.style.transform  = 'translate(0px, 0px) rotate(0deg) scale(1)';
+      }
+    };
+
+    deck.addEventListener('pointerup',     endDrag);
+    deck.addEventListener('pointercancel', endDrag);
+
+    /* Keyboard */
+    deck.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft')  { throwCard(-1); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { throwCard(1);  e.preventDefault(); }
+    });
+
+    /* Dot navigation */
+    dotBtns.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        if (throwing) return;
+        topIdx = i;
+        renderStack(true);
+      });
     });
   }
 
-  // 6. Purpose / Mission / Vision Tabs
-  const pmvTabs = document.querySelectorAll('.pmv-tab');
-  const pmvQuestion = document.getElementById('pmvQuestion');
-  const pmvAnswer = document.getElementById('pmvAnswer');
-  const pmvCopy = {
-    proposito: {
-      q: 'Por que existimos?',
-      a: 'Conectar empresas a novas oportunidades por meio da tecnologia, facilitando seu crescimento, fortalecendo sua presença digital e contribuindo para sua evolução no mercado.',
-    },
-    missao: {
-      q: 'O que fazemos?',
-      a: 'Desenvolver soluções tecnológicas e estratégias digitais que fortaleçam a presença online das empresas, otimizem seus processos e ampliem suas oportunidades de crescimento, oferecendo serviços com qualidade, eficiência e responsabilidade.',
-    },
-    visao: {
-      q: 'Onde queremos chegar?',
-      a: 'Ser uma empresa de referência em soluções digitais, reconhecida pela inovação, qualidade dos serviços, confiança e compromisso com o crescimento dos nossos clientes.',
-    },
-  };
-
-  pmvTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const key = tab.dataset.pmv;
-      const item = pmvCopy[key];
-      if (!item || !pmvQuestion || !pmvAnswer) return;
-
-      pmvTabs.forEach((t) => {
-        const isCurrent = t === tab;
-        t.classList.toggle('is-active', isCurrent);
-        t.setAttribute('aria-selected', String(isCurrent));
+  // ── Section reveals ──────────────────────────────────────
+  if (!prefersReducedMotion) {
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObs.unobserve(entry.target);
+        }
       });
+    }, { threshold: 0.08, rootMargin: '0px 0px -48px 0px' });
 
-      pmvQuestion.textContent = item.q;
-      pmvAnswer.textContent = item.a;
+    [
+      { sel: '.statement-heading' },
+      { sel: '.statement-body p:nth-child(1)',  delay: '0ms' },
+      { sel: '.statement-body p:nth-child(2)',  delay: '60ms' },
+      { sel: '.statement-body p:nth-child(3)',  delay: '110ms' },
+      { sel: '.statement-body p:nth-child(4)',  delay: '160ms' },
+      { sel: '.releases-heading' },
+      { sel: '.releases-lede',                  delay: '60ms' },
+      { sel: '.releases-actions',               delay: '120ms' },
+      { sel: '.roster-head' },
+      { sel: '.contact-heading' },
+      { sel: '.contact-lede',                   delay: '60ms' },
+      { sel: '.contact-channels',               delay: '120ms' },
+      { sel: '.contact-form',                   delay: '80ms',  extra: 'reveal--right' },
+      { sel: '.contact-right',                  extra: 'reveal--right' },
+      { sel: '.close-heading' },
+      { sel: '.close-fine',                     delay: '60ms' },
+    ].forEach(({ sel, delay, extra }) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      el.classList.add('reveal');
+      if (extra)  el.classList.add(extra);
+      if (delay)  el.style.setProperty('--reveal-delay', delay);
+      revealObs.observe(el);
     });
-  });
 
-  // 7. Pre-select solution in contact form from CTA buttons
+    document.querySelectorAll('.roster-item').forEach((item, i) => {
+      item.classList.add('reveal');
+      item.style.setProperty('--i', i);
+      revealObs.observe(item);
+    });
+
+    document.querySelectorAll('.dates-table tbody tr').forEach((tr, i) => {
+      tr.classList.add('reveal');
+      tr.style.setProperty('--i', i);
+      revealObs.observe(tr);
+    });
+  }
+
+  // ── Service pre-select ───────────────────────────────────
   const serviceSelect = document.getElementById('service');
   document.querySelectorAll('[data-select-service]').forEach((cta) => {
     cta.addEventListener('click', () => {
@@ -285,24 +324,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Copyright year
-  const footerYear = document.getElementById('footerYear');
-  if (footerYear) footerYear.textContent = new Date().getFullYear();
-
-  // 8. Accessible Contact Form Validation & States
-  const contactForm = document.getElementById('contactForm');
-  const nameInput = document.getElementById('name');
+  // ── Contact form validation ──────────────────────────────
+  const contactForm  = document.getElementById('contactForm');
+  const nameInput    = document.getElementById('name');
   const messageInput = document.getElementById('message');
-  const nameError = document.getElementById('nameError');
+  const nameError    = document.getElementById('nameError');
   const messageError = document.getElementById('messageError');
-  const submitBtn = document.getElementById('submitBtn');
-  const submitLabel = submitBtn ? submitBtn.querySelector('.btn-submit__label') : null;
+  const submitBtn    = document.getElementById('submitBtn');
+  const submitLabel  = submitBtn ? submitBtn.querySelector('.btn-submit__label') : null;
   const formFeedback = document.getElementById('formFeedback');
 
   const clearErrors = () => {
-    if (nameInput) nameInput.removeAttribute('aria-invalid');
+    if (nameInput)    nameInput.removeAttribute('aria-invalid');
     if (messageInput) messageInput.removeAttribute('aria-invalid');
-    if (nameError) nameError.textContent = '';
+    if (nameError)    nameError.textContent    = '';
     if (messageError) messageError.textContent = '';
   };
 
@@ -315,14 +350,14 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    contactForm.addEventListener('submit', (event) => {
-      event.preventDefault();
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
       clearErrors();
       formFeedback.hidden = true;
 
       const nameVal = nameInput.value.trim();
-      const msgVal = messageInput.value.trim();
-      let hasError = false;
+      const msgVal  = messageInput.value.trim();
+      let   hasError = false;
 
       if (nameVal.length < 2) {
         nameInput.setAttribute('aria-invalid', 'true');
@@ -343,7 +378,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       submitBtn.disabled = true;
-      if (submitLabel) submitLabel.textContent = 'Enviando...';
+      if (submitLabel) submitLabel.textContent = 'Enviando…';
 
       setTimeout(() => {
         const selectedService = serviceSelect ? serviceSelect.value : 'Soluções Digitais';
@@ -353,7 +388,7 @@ document.addEventListener('DOMContentLoaded', () => {
         formFeedback.textContent = `Recebemos seu contato, ${nameVal}. Nossa equipe retornará sobre ${selectedService} com atenção e transparência.`;
         formFeedback.hidden = false;
         contactForm.reset();
-      }, 220);
+      }, 240);
     });
   }
 });
