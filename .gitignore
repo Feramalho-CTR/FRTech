@@ -18,3 +18,4 @@ sobre a empresa/
 # Logs e temporários
 *.log
 *.tmp
+tmp_frames/
