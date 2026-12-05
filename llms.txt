@@ -1,0 +1,23 @@
+# FR TECH
+
+> FR TECH (também escrita "FR Tech"), slogan "Inovação Conectada", é uma parceira tecnológica que oferece criação de sites e landing pages, automação para WhatsApp, marketing digital e CRM e estratégias comerciais. Atende empresas de forma online em todo o Brasil, com contato pelo WhatsApp de Santa Catarina (DDD 47). Não tem endereço aberto ao público.
+
+Princípio da marca: não prometer resultados irreais. Cada projeto é planejado conforme a realidade do negócio do cliente, com transparência, compromisso com a qualidade e acompanhamento do início ao lançamento.
+
+## Serviços
+
+- Criação de Sites e Landing Pages: sites institucionais e landing pages personalizadas, com design moderno e responsivo, foco em clareza e velocidade, e suporte do projeto ao lançamento.
+- Automação para WhatsApp: fluxos de atendimento automatizado com respostas ágeis, triagem e direcionamento de contatos, registro no CRM e espaço para o atendimento humano assumir quando necessário.
+- Marketing Digital: diagnóstico do negócio, posicionamento claro, comunicação consistente e presença digital conectada, sem promessas irreais.
+- CRM e Estratégias: organização do processo comercial com CRM, funil claro e rastreável, histórico centralizado e integração entre site e WhatsApp.
+
+## Contato
+
+- Site: https://frtechinovacao.netlify.app/
+- WhatsApp: +55 47 98448-6727 (https://wa.me/5547984486727)
+- E-mail: fr.inovacaoconect@gmail.com
+- Área de atendimento: online, em todo o Brasil (base em Santa Catarina)
+
+## Páginas
+
+- [Página inicial](https://frtechinovacao.netlify.app/): apresentação da FR TECH, soluções, princípios, perguntas frequentes e contato.

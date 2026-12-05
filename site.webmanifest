@@ -1,0 +1,19 @@
+{
+  "name": "FR TECH | Inovação Conectada",
+  "short_name": "FR TECH",
+  "description": "Criação de sites e landing pages, automação para WhatsApp, marketing digital e CRM. Atendimento online em todo o Brasil.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
