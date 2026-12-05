@@ -1,0 +1,59 @@
+# FR TECH — configuração Netlify (site estático HTML/CSS/JS)
+# Obs.: não definimos [build] aqui de propósito, para não sobrescrever o
+# diretório de publicação já configurado no painel da Netlify.
+
+# ── Cabeçalhos de segurança para todas as rotas ─────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Strict-Transport-Security = "max-age=31536000"
+    # CSP compatível com o site atual: scripts só locais (script.js),
+    # Google Fonts (CSS + arquivos de fonte), imagens/vídeo locais.
+    # JSON-LD (<script type="application/ld+json">) NÃO é bloqueado pela CSP.
+    # Se adicionar Google Analytics/Tag Manager ou qualquer <script> inline,
+    # inclua as origens necessárias em script-src/connect-src antes do deploy.
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+
+# ── Cache longo para mídia estática ─────────────────────────────────────
+# ATENÇÃO: os arquivos em /assets não têm hash no nome. Ao trocar uma
+# imagem/vídeo, salve com um NOME NOVO (ex.: hero-v2.mp4) e atualize o HTML,
+# senão navegadores que já visitaram o site podem manter a versão antiga.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# ── Ícones e manifesto: cache moderado (7 dias) ─────────────────────────
+[[headers]]
+  for = "/favicon.svg"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/site.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
+    Cache-Control = "public, max-age=604800"
+
+# ── Arquivos para buscadores: sempre revalidar ──────────────────────────
+[[headers]]
+  for = "/sitemap.xml"
+  [headers.values]
+    Content-Type = "application/xml; charset=utf-8"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/robots.txt"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "public, max-age=0, must-revalidate"

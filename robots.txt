@@ -1,0 +1,6 @@
+# FR TECH — https://frtechinovacao.netlify.app/
+# Site institucional de página única: todo o conteúdo público pode ser rastreado.
+User-agent: *
+Allow: /
+
+Sitemap: https://frtechinovacao.netlify.app/sitemap.xml
