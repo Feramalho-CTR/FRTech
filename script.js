@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const setMenu = (open) => {
     if (!nav || !menuToggle) return;
     nav.classList.toggle('is-open', open);
+    document.documentElement.classList.toggle('menu-open', open);
     menuToggle.setAttribute('aria-expanded', String(open));
     menuToggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
   };
@@ -41,24 +42,39 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ── Current section in nav ───────────────────────────────
-  const navLinks = Array.from(document.querySelectorAll('.nav-link'));
-  const sectionsForNav = navLinks
-    .map((l) => document.querySelector(l.getAttribute('href')))
-    .filter(Boolean);
-  if (sectionsForNav.length && 'IntersectionObserver' in window) {
+  /* Cada seção acende um item do menu. Princípios pertence a "Sobre";
+     Contato e Fechamento acendem o "Fale conosco". */
+  const navItems = Array.from(document.querySelectorAll('.nav-link, .nav-cta'));
+  const spyMap = [
+    ['hero', null],
+    ['solutions', '#solutions'],
+    ['processo', '#processo'],
+    ['statement', '#statement'],
+    ['roster', '#statement'],
+    ['faq', '#faq'],
+    ['contact', '#contact'],
+    ['close', '#contact'],
+  ];
+  const setCurrent = (href) => {
+    navItems.forEach((l) => {
+      const on = href !== null && l.getAttribute('href') === href;
+      l.classList.toggle('is-current', on);
+      if (on) l.setAttribute('aria-current', 'true');
+      else l.removeAttribute('aria-current');
+    });
+  };
+  if (navItems.length && 'IntersectionObserver' in window) {
     const navObs = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        const id = '#' + entry.target.id;
-        navLinks.forEach((l) => {
-          const on = l.getAttribute('href') === id;
-          l.classList.toggle('is-current', on);
-          if (on) l.setAttribute('aria-current', 'true');
-          else l.removeAttribute('aria-current');
-        });
+        const hit = spyMap.find(([id]) => id === entry.target.id);
+        if (hit) setCurrent(hit[1]);
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    sectionsForNav.forEach((s) => navObs.observe(s));
+    spyMap.forEach(([id]) => {
+      const el = document.getElementById(id);
+      if (el) navObs.observe(el);
+    });
   }
 
   // ── Hero video: pause control + reduced motion ───────────
@@ -104,8 +120,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const dotR    = document.getElementById('heroDotR');
   const copy    = document.getElementById('heroCopy');
   const scrim   = document.querySelector('.hero-scrim');
+  const tagline = document.getElementById('heroTagline');
+  const cue     = document.getElementById('heroCue');
 
-  const portalEls = [panelL, panelR, frame, video, duotone, dotL, dotR, copy, scrim];
+  const portalEls = [panelL, panelR, frame, video, duotone, dotL, dotR, copy, scrim, tagline, cue];
 
   const clearPortal = () => {
     portalEls.forEach((el) => {
@@ -128,20 +146,21 @@ document.addEventListener('DOMContentLoaded', () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
 
-      /* Estado inicial: janela entre 50% e 94% da largura. */
+      /* Estado inicial: janela entre 58% e 94% da largura (coluna de texto mais larga). */
       const startL = 0.02 * vw;
       const startR = 0.46 * vw;
       const travel = panelL.offsetWidth + 24;
-      /* O texto sai primeiro (p 0→0.4); o portal abre logo depois,
-         assim o H1 nunca fica sobre o logo do vídeo. */
-      const open = clamp01((p - 0.12) / 0.88);
+      /* O texto sai primeiro (p 0.02→0.30); o portal abre logo atrás
+         (p 0.06→0.70), sem "zona morta" de painel vazio. Nos últimos 30%
+         o escudo fica em tela cheia e a linha de posicionamento entra. */
+      const open = clamp01((p - 0.06) / 0.64);
       const e = 1 - Math.pow(1 - open, 2);       // ease-out no scroll
 
       panelL.style.transform = `translateX(${-(startL + e * (travel - startL))}px)`;
       panelR.style.transform = `translateX(${startR + e * (travel - startR)}px)`;
 
       /* O vídeo começa centralizado na janela e desliza para o centro da tela. */
-      if (frame) frame.style.transform = `translateX(${(1 - e) * 0.22 * vw}px)`;
+      if (frame) frame.style.transform = `translateX(${(1 - e) * 0.26 * vw}px)`;
       if (video) video.style.transform = `scale(${1.08 - e * 0.08})`;
       if (duotone) duotone.style.opacity = String(e * 0.16);
 
@@ -151,13 +170,23 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       /* Texto sai de cena na segunda metade, revelando a marca por inteiro. */
-      const fade = clamp01((p - 0.02) / 0.36);
+      const fade = clamp01((p - 0.02) / 0.28);
       if (copy) {
         copy.style.opacity    = String(1 - fade);
         copy.style.transform  = `translateY(${-fade * 28}px)`;
         copy.style.visibility = fade >= 1 ? 'hidden' : '';
       }
       if (scrim) scrim.style.opacity = String(1 - fade);
+
+      if (cue) cue.style.opacity = String(1 - clamp01(p / 0.15));
+
+      if (tagline) {
+        const t = clamp01((p - 0.62) / 0.18);
+        const te = 1 - Math.pow(1 - t, 2);
+        tagline.style.opacity    = String(te);
+        tagline.style.transform  = `translateY(${(1 - te) * 12}px)`;
+        tagline.style.visibility = t > 0 ? 'visible' : '';
+      }
     };
 
     const onScroll = () => {
@@ -177,6 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const statementFig = document.getElementById('statementFig');
   const statementSec = document.getElementById('statement');
 
+  const wideMQ = window.matchMedia('(min-width: 1025px)');
   if (!prefersReducedMotion && statementFig && statementSec) {
     let rafFig = false;
     const onScrollFig = () => {
@@ -184,6 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
       rafFig = true;
       requestAnimationFrame(() => {
         rafFig = false;
+        if (!wideMQ.matches) { statementFig.style.transform = ''; return; }
         const rect   = statementSec.getBoundingClientRect();
         if (rect.bottom < 0 || rect.top > window.innerHeight) return;
         const center = rect.top + rect.height / 2;
@@ -195,6 +226,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ── Throwable card deck ──────────────────────────────────
+  /* Física: o card arremessado sai com ease-out na velocidade do gesto e
+     reentra no fundo da pilha só com opacidade (nunca atravessa a tela de
+     volta). Arrastar para qualquer lado = próximo card ("descartar");
+     seta ← volta um card sem arremesso. */
   const deck       = document.getElementById('cardDeck');
   const deckWrap   = deck ? deck.closest('.releases-deck-wrap') : null;
   const deckDots   = document.getElementById('deckDots');
@@ -203,11 +238,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (deck) {
     const cards   = Array.from(deck.querySelectorAll('.card'));
-    const dotBtns = deckDots ? Array.from(deckDots.querySelectorAll('.deck-dot')) : [];
+    const dotBtns = deckDots ? Array.from(deckDots.querySelectorAll('[data-dot]')) : [];
     const N       = cards.length;
+    const EASE_OUT    = 'cubic-bezier(0.23,1,0.32,1)';
+    const EASE        = 'cubic-bezier(0.16,1,0.3,1)';
+    const EASE_SPRING = 'cubic-bezier(0.34,1.36,0.64,1)';
     let topIdx    = 0;
-    let throwing  = false;
     let listMode  = false;
+    let flight    = null;   // { card, timer, finish }
 
     const titleOf = (i) => {
       const t = cards[i].querySelector('.card-title');
@@ -215,6 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const zLevelOf = (ci) => (ci - topIdx + N) % N;
+    const stackPos = (z) => `translate(${z * 6}px, ${-z * 4}px) rotate(${z * 2}deg) scale(${1 - z * 0.03})`;
 
     const setInert = () => {
       cards.forEach((card, ci) => {
@@ -229,92 +268,178 @@ document.addEventListener('DOMContentLoaded', () => {
       if (deckStatus) deckStatus.textContent = `${topIdx + 1} de ${N}: ${titleOf(topIdx)}`;
     };
 
-    const renderStack = (animate) => {
-      if (listMode) return;
-      cards.forEach((card, ci) => {
-        const z = zLevelOf(ci);
-        card.style.zIndex = String(N - z);
-        card.style.transition = (!animate || z === 0 || prefersReducedMotion)
-          ? 'none'
-          : 'transform 420ms cubic-bezier(0.16,1,0.3,1), opacity 300ms ease';
-        card.style.opacity   = '1';
-        card.style.transform = `translate(${z * 6}px, ${-z * 4}px) rotate(${z * 2}deg) scale(${1 - z * 0.03})`;
-      });
-
+    const syncTabs = () => {
       dotBtns.forEach((dot, i) => {
         const active = i === topIdx;
         dot.classList.toggle('is-active', active);
         if (active) dot.setAttribute('aria-current', 'true');
         else dot.removeAttribute('aria-current');
       });
+    };
+
+    /* skip = card em voo (o arremesso cuida dele) */
+    const renderStack = (animate, skip = null) => {
+      if (listMode) return;
+      cards.forEach((card, ci) => {
+        if (card === skip) return;
+        const z = zLevelOf(ci);
+        card.style.zIndex = String(N - z);
+        card.style.transition = (!animate || prefersReducedMotion)
+          ? 'none'
+          : `transform 320ms ${EASE}, opacity 200ms ${EASE_OUT}`;
+        card.style.opacity   = '1';
+        card.style.transform = stackPos(z);
+      });
+      syncTabs();
       setInert();
     };
 
-    const goTo = (idx, announceIt = true) => {
+    const keepFocus = (fn) => {
       const focusWasInside = deck.contains(document.activeElement) && document.activeElement !== deck;
-      topIdx = (idx + N) % N;
-      renderStack(true);
+      fn();
       if (focusWasInside) deck.focus({ preventScroll: true });
+    };
+
+    /* Termina um voo pendente na hora (teclado não espera animação) */
+    const settleFlight = () => {
+      if (!flight) return;
+      window.clearTimeout(flight.timer);
+      flight.finish(true);
+    };
+
+    const goTo = (idx, announceIt = true) => {
+      settleFlight();
+      keepFocus(() => {
+        topIdx = (idx + N) % N;
+        renderStack(true);
+      });
       if (announceIt) announce();
+    };
+
+    /* Voltar um card: o anterior entra pela esquerda, sem cruzar a pilha */
+    const goPrev = () => {
+      settleFlight();
+      if (prefersReducedMotion) { goTo(topIdx - 1); return; }
+      const incoming = cards[(topIdx - 1 + N) % N];
+      incoming.style.transition = 'none';
+      incoming.style.zIndex = String(N + 1);
+      incoming.style.opacity = '0';
+      incoming.style.transform = 'translateX(-40%) rotate(-8deg)';
+      void incoming.offsetWidth;
+      keepFocus(() => {
+        topIdx = (topIdx - 1 + N) % N;
+        renderStack(true, incoming);
+        incoming.style.transition = `transform 320ms ${EASE_OUT}, opacity 200ms ${EASE_OUT}`;
+        incoming.style.opacity = '1';
+        incoming.style.transform = stackPos(0);
+        incoming.style.zIndex = String(N);
+      });
+      announce();
+    };
+
+    const throwCard = (direction, velocity = 0, fromDX = 0, fromRot = 0) => {
+      if (listMode) return;
+      settleFlight();
+      if (prefersReducedMotion) { goTo(topIdx + 1); return; }
+
+      const card  = cards[topIdx];
+      const width = deck.offsetWidth;
+      const dist  = width * 1.3;
+      const remaining = Math.max(0, dist - Math.abs(fromDX));
+      const dur = velocity > 0
+        ? Math.round(Math.max(180, Math.min(320, remaining / Math.max(velocity, 0.6))))
+        : 260;
+
+      card.style.zIndex = String(N + 1);
+      card.style.transition = `transform ${dur}ms ${EASE_OUT}, opacity 160ms linear ${Math.max(0, dur - 160)}ms`;
+      card.style.transform  = `translate(${direction * dist}px, ${Math.abs(fromDX) * 0.04}px) rotate(${fromRot + direction * 10}deg)`;
+      card.style.opacity    = '0';
+
+      keepFocus(() => {
+        topIdx = (topIdx + 1) % N;
+        renderStack(true, card);
+      });
+      announce();
+
+      const finish = () => {
+        flight = null;
+        /* Reentra no fundo da pilha sem trajeto de volta: posiciona invisível e faz fade. */
+        card.style.transition = 'none';
+        card.style.opacity    = '0';
+        card.style.zIndex     = String(N - zLevelOf(cards.indexOf(card)));
+        card.style.transform  = stackPos(zLevelOf(cards.indexOf(card)));
+        void card.offsetWidth;
+        card.style.transition = `opacity 200ms ${EASE_OUT}`;
+        card.style.opacity    = '1';
+      };
+      flight = { card, finish, timer: window.setTimeout(finish, dur + 20) };
     };
 
     renderStack(false);
 
-    const throwCard = (direction) => {
-      if (throwing || listMode) return;
-      if (prefersReducedMotion) { goTo(topIdx + (direction > 0 ? 1 : -1)); return; }
-      throwing = true;
-      const topCard   = cards[topIdx];
-      const throwDist = deck.offsetWidth * 1.4;
-
-      topCard.style.transition = 'transform 380ms cubic-bezier(0.4,0,0.6,1), opacity 320ms ease';
-      topCard.style.transform  = `translateX(${direction * throwDist}px) rotate(${direction * 22}deg) scale(.9)`;
-      topCard.style.opacity    = '0';
-
-      window.setTimeout(() => {
-        goTo(direction > 0 ? topIdx + 1 : topIdx - 1);
-        window.setTimeout(() => { throwing = false; }, 60);
-      }, 380);
-    };
-
     /* Pointer drag (ignora cliques em links/botões dentro do card) */
     let startX = 0;
     let currentDX = 0;
+    let currentRot = 0;
     let dragging = false;
     let pointerId = null;
+    let rafDrag = 0;
+    let samples = [];
 
     deck.addEventListener('pointerdown', (e) => {
-      if (throwing || listMode) return;
+      if (listMode) return;
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       if (e.target.closest('a, button')) return;
+      settleFlight();
       dragging  = true;
       startX    = e.clientX;
       currentDX = 0;
+      currentRot = 0;
       pointerId = e.pointerId;
+      samples   = [{ x: e.clientX, t: performance.now() }];
       deck.setPointerCapture(e.pointerId);
       cards[topIdx].style.transition = 'none';
     });
 
     deck.addEventListener('pointermove', (e) => {
       if (!dragging || e.pointerId !== pointerId) return;
+      const now = performance.now();
+      samples.push({ x: e.clientX, t: now });
+      while (samples.length > 2 && samples[0].t < now - 100) samples.shift();
       currentDX = e.clientX - startX;
-      const rot = (currentDX / 300) * 12;
-      const sc  = Math.min(1 + Math.abs(currentDX) / 1000, 1.04);
-      cards[topIdx].style.transform = `translate(${currentDX}px, 0px) rotate(${rot}deg) scale(${sc})`;
+      if (rafDrag) return;
+      rafDrag = requestAnimationFrame(() => {
+        rafDrag = 0;
+        if (!dragging) return;
+        const w = deck.offsetWidth || 1;
+        currentRot = Math.max(-12, Math.min(12, (currentDX / w) * 10));
+        cards[topIdx].style.transform =
+          `translate(${currentDX}px, ${Math.abs(currentDX) * 0.04}px) rotate(${currentRot}deg) scale(1.02)`;
+      });
     });
 
     const endDrag = () => {
       if (!dragging) return;
       dragging = false;
+      if (rafDrag) { cancelAnimationFrame(rafDrag); rafDrag = 0; }
       if (pointerId !== null && deck.hasPointerCapture(pointerId)) deck.releasePointerCapture(pointerId);
       pointerId = null;
-      const threshold = deck.offsetWidth * 0.1;
-      if (Math.abs(currentDX) > threshold) {
-        throwCard(currentDX > 0 ? 1 : -1);
+
+      const s0 = samples[0];
+      const s1 = samples[samples.length - 1];
+      const v  = s0 && s1 && s1.t > s0.t ? (s1.x - s0.x) / (s1.t - s0.t) : 0; // px/ms
+      const w  = deck.offsetWidth;
+      const far   = Math.abs(currentDX) > w * 0.25;
+      const flick = Math.abs(v) > 0.11 && Math.abs(currentDX) > 10 && Math.sign(v) === Math.sign(currentDX);
+
+      if (far || flick) {
+        throwCard(currentDX > 0 ? 1 : -1, Math.abs(v), currentDX, currentRot);
       } else {
         const topCard = cards[topIdx];
-        topCard.style.transition = 'transform 360ms cubic-bezier(0.16,1,0.3,1)';
-        topCard.style.transform  = 'translate(0px, 0px) rotate(0deg) scale(1)';
+        topCard.style.transition = Math.abs(currentDX) > 24
+          ? `transform 420ms ${EASE_SPRING}`
+          : `transform 220ms ${EASE_OUT}`;
+        topCard.style.transform = stackPos(0);
       }
     };
 
@@ -323,22 +448,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     deck.addEventListener('keydown', (e) => {
       if (listMode) return;
-      if (e.key === 'ArrowLeft')  { throwCard(-1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft')  { goPrev();      e.preventDefault(); }
       if (e.key === 'ArrowRight') { throwCard(1);  e.preventDefault(); }
     });
 
     dotBtns.forEach((dot, i) => {
       dot.addEventListener('click', () => {
-        if (throwing || i === topIdx) return;
+        if (i === topIdx) return;
         goTo(i);
       });
     });
 
-    /* Alternar baralho ↔ lista */
+    /* Alternar baralho ↔ lista (crossfade simples, sem animar posições) */
     if (deckMode) {
       const modeLabel = deckMode.querySelector('.deck-mode__label');
+      deck.addEventListener('animationend', () => deck.classList.remove('is-swapping'));
       deckMode.addEventListener('click', () => {
+        settleFlight();
         listMode = !listMode;
+        deck.classList.remove('is-swapping');
+        void deck.offsetWidth;
+        if (!prefersReducedMotion) deck.classList.add('is-swapping');
         deck.classList.toggle('is-list', listMode);
         if (deckWrap) deckWrap.classList.toggle('is-list', listMode);
         deckMode.setAttribute('aria-pressed', String(listMode));
@@ -402,7 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
       { sel: '.contact-lede',     delay: '60ms' },
       { sel: '.contact-channels', delay: '120ms' },
       { sel: '.contact-form',     delay: '80ms' },
-      { sel: '.contact-right',    extra: 'reveal--right' },
+      { sel: '.contact-right',    delay: '120ms' },
       { sel: '.close-heading' },
       { sel: '.close-fine',       delay: '60ms' },
     ].forEach(({ sel, delay, extra }) => {
@@ -429,7 +559,27 @@ document.addEventListener('DOMContentLoaded', () => {
     steps.forEach((s) => s.classList.add('is-visible'));
   }
 
-  // ── Contact form → WhatsApp ──────────────────────────────
+  // ── CTA fixo de WhatsApp (mobile) ────────────────────────
+  /* Aparece quando o CTA do hero sai da tela; some quando Contato,
+     Fechamento ou rodapé estão visíveis (lá já há CTA). Só IntersectionObserver,
+     nunca evento de scroll. A exibição em si é só no mobile (CSS). */
+  const mCta = document.getElementById('mCta');
+  if (mCta && 'IntersectionObserver' in window) {
+    const blockers = ['heroActions', 'contact', 'close', 'siteFooter']
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    const visible = new Set();
+    const ctaObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      });
+      mCta.classList.toggle('is-visible', visible.size === 0);
+    });
+    blockers.forEach((el) => ctaObs.observe(el));
+  }
+
+  // ── Contact form → WhatsApp (ou e-mail) ──────────────────
   const contactForm   = document.getElementById('contactForm');
   const nameInput     = document.getElementById('name');
   const companyInput  = document.getElementById('company');
@@ -438,7 +588,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const nameError     = document.getElementById('nameError');
   const messageError  = document.getElementById('messageError');
   const submitBtn     = document.getElementById('submitBtn');
+  const mailBtn       = document.getElementById('mailBtn');
   const formFeedback  = document.getElementById('formFeedback');
+  const MAIL_TO       = 'fr.inovacaoconect@gmail.com';
 
   const setFieldError = (input, errEl, msg) => {
     if (msg) {
@@ -457,8 +609,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    contactForm.addEventListener('submit', (e) => {
-      e.preventDefault();
+    /* Valida e devolve os dados, ou null (com foco no 1º campo inválido) */
+    const readForm = () => {
       formFeedback.hidden = true;
       formFeedback.textContent = '';
 
@@ -474,35 +626,57 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (nameMsg || bodyMsg) {
         (nameMsg ? nameInput : messageInput).focus();
-        return;
+        return null;
       }
 
-      const lines = [
-        'Olá, FR TECH! Vim pelo site.',
-        '',
-        `Nome: ${nameVal}`,
-      ];
+      const lines = ['Olá, FR TECH! Vim pelo site.', '', `Nome: ${nameVal}`];
       if (companyVal) lines.push(`Empresa: ${companyVal}`);
       if (serviceVal) lines.push(`Interesse: ${serviceVal}`);
       lines.push('', 'Sobre o projeto:', msgVal);
+      return { firstName: nameVal.split(/\s+/)[0], text: lines.join('\n') };
+    };
 
-      const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
-
-      /* Abrir no mesmo gesto do usuário evita bloqueio de pop-up. */
-      window.open(url, '_blank', 'noopener,noreferrer');
-
-      const firstName = nameVal.split(/\s+/)[0];
+    const showFeedback = (message, linkText, href, newTab) => {
       formFeedback.textContent = '';
       const p = document.createElement('p');
-      p.textContent = `Pronto, ${firstName}! Abrimos o WhatsApp em uma nova aba com a sua mensagem. É só revisar e tocar em enviar. `;
+      p.textContent = message + ' ';
       const a = document.createElement('a');
-      a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.textContent = 'A aba não abriu? Toque aqui para abrir o WhatsApp.';
+      a.href = href;
+      if (newTab) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      a.textContent = linkText;
       p.appendChild(a);
       formFeedback.appendChild(p);
       formFeedback.hidden = false;
+    };
+
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = readForm();
+      if (!data) return;
+
+      const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(data.text)}`;
+      /* Abrir no mesmo gesto do usuário evita bloqueio de pop-up. */
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showFeedback(
+        `Pronto, ${data.firstName}! Abrimos o WhatsApp em uma nova aba com a sua mensagem. É só revisar e tocar em enviar. Resposta no mesmo dia útil.`,
+        'A aba não abriu? Toque aqui para abrir o WhatsApp.',
+        url, true
+      );
     });
+
+    if (mailBtn) {
+      mailBtn.addEventListener('click', () => {
+        const data = readForm();
+        if (!data) return;
+        const subject = 'Contato pelo site — FR TECH';
+        const href = `mailto:${MAIL_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(data.text)}`;
+        window.location.href = href;
+        showFeedback(
+          `Pronto, ${data.firstName}! Abrimos o seu aplicativo de e-mail com a mensagem pronta. Resposta no mesmo dia útil.`,
+          `Não abriu? Escreva para ${MAIL_TO}.`,
+          href, false
+        );
+      });
+    }
   }
 });
