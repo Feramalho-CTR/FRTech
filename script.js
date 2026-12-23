@@ -2,11 +2,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const WA_NUMBER = '5547984486727';
   const reduceMQ  = window.matchMedia('(prefers-reduced-motion: reduce)');
   const desktopMQ = window.matchMedia('(min-width: 900px)');
-  const prefersReducedMotion = reduceMQ.matches;
-
-  if (!prefersReducedMotion) document.documentElement.classList.add('js-motion');
-
-  const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
   // ── Copyright year ───────────────────────────────────────
   const footerYear = document.getElementById('footerYear');
@@ -49,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ['hero', null],
     ['solutions', '#solutions'],
     ['processo', '#processo'],
+    ['compromissos', '#processo'],
     ['statement', '#statement'],
     ['roster', '#statement'],
     ['faq', '#faq'],
@@ -77,487 +73,272 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ── Hero video: pause control + reduced motion ───────────
-  const video     = document.getElementById('heroBgImg');
-  const pauseBtn  = document.getElementById('heroPause');
-  const pauseText = pauseBtn ? pauseBtn.querySelector('.hero-pause__text') : null;
+  const root = document.documentElement;
+  root.classList.add('js');
 
-  const syncPauseBtn = () => {
-    if (!video || !pauseBtn) return;
-    const paused = video.paused;
-    pauseBtn.setAttribute('aria-pressed', String(paused));
-    pauseBtn.setAttribute('aria-label', paused ? 'Reproduzir vídeo de fundo' : 'Pausar vídeo de fundo');
-    if (pauseText) pauseText.textContent = paused ? 'Reproduzir' : 'Pausar';
+  // ═════════════════════════════════════════════════════════
+  //  ANIMAÇÕES
+  //  Todas são contidas e lentas. Quem usa "reduzir movimento" no sistema
+  //  continua vendo as cenas, mas sem o zoom ligado à rolagem e sem parallax.
+  //  O botão de pausa (abertura e rodapé) congela tudo e a escolha é lembrada.
+  // ═════════════════════════════════════════════════════════
+  const hasIO = 'IntersectionObserver' in window;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const store = {
+    get() { try { return localStorage.getItem('frtech-animacoes'); } catch (e) { return null; } },
+    set(v) { try { localStorage.setItem('frtech-animacoes', v); } catch (e) { /* sem armazenamento */ } },
+  };
+  let paused = store.get() === 'pausadas';
+  root.classList.toggle('mov-reduzido', reduceMQ.matches);
+
+  const play = (v) => {
+    if (!v.src && v.dataset.src) v.src = v.dataset.src;
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {});
   };
 
-  if (video) {
-    if (prefersReducedMotion) {
-      video.removeAttribute('autoplay');
-      video.pause();
-    }
-    video.addEventListener('play', syncPauseBtn);
-    video.addEventListener('pause', syncPauseBtn);
-    syncPauseBtn();
+  // ── Vídeos das cenas: carregam perto da tela e só rodam quando visíveis ──
+  const heroVideo = document.getElementById('heroVideo');
+  const onScreen = new Set();
+  const wanted = (v) => !paused && onScreen.has(v) && (!v.dataset.stage || v.classList.contains('is-on'));
+  const syncVideo = (v) => { if (wanted(v)) play(v); else v.pause(); };
+  const videos = Array.from(document.querySelectorAll('video'));
+  if (hasIO) {
+    const near = new IntersectionObserver((entries) => {
+      entries.forEach(({ target: v, isIntersecting }) => {
+        if (!isIntersecting) return;
+        if (!v.src && v.dataset.src) { v.preload = 'auto'; v.src = v.dataset.src; }
+        near.unobserve(v);
+      });
+    }, { rootMargin: '900px 0px' });
+    const seen = new IntersectionObserver((entries) => {
+      entries.forEach(({ target: v, isIntersecting }) => {
+        if (isIntersecting) onScreen.add(v); else onScreen.delete(v);
+        syncVideo(v);
+      });
+    }, { rootMargin: '80px 0px' });
+    videos.forEach((v) => { if (v.dataset.src) near.observe(v); seen.observe(v); });
   }
-  if (video && pauseBtn) {
-    pauseBtn.addEventListener('click', () => {
-      if (video.paused) {
-        const p = video.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
-      } else {
-        video.pause();
-      }
-    });
+
+  // ── Botão de pausa geral ─────────────────────────────────
+  const heroPause = document.getElementById('heroPause');
+  const footToggle = document.querySelector('[data-anim-toggle]');
+  let mapLoop = () => {};
+  const syncPause = () => {
+    root.classList.toggle('anim-off', paused);
+    const label = paused ? 'Ativar animações' : 'Pausar animações';
+    if (heroPause) { heroPause.setAttribute('aria-pressed', String(paused)); heroPause.setAttribute('aria-label', label); }
+    if (footToggle) { footToggle.setAttribute('aria-pressed', String(paused)); footToggle.textContent = label; }
+    videos.forEach(syncVideo);
+    if (paused && heroVideo) heroVideo.pause();
+    mapLoop();
+  };
+  [heroPause, footToggle].forEach((b) => b && b.addEventListener('click', () => {
+    paused = !paused;
+    store.set(paused ? 'pausadas' : 'ativas');
+    syncPause();
+  }));
+
+  // ── Turbina: acelera com a velocidade da rolagem ─────────
+  if (heroVideo) {
+    let last = window.scrollY; let rate = 1; let boost = 0; let raf = 0;
+    const ease = () => {
+      raf = 0;
+      boost *= 0.94;
+      const next = 1 + Math.min(3, boost);
+      if (Math.abs(next - rate) > 0.03) { rate = next; heroVideo.playbackRate = rate; }
+      if (boost > 0.02) raf = requestAnimationFrame(ease);
+      else if (rate !== 1) { rate = 1; heroVideo.playbackRate = 1; }
+    };
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (y < window.innerHeight) boost = Math.min(3, boost + Math.abs(y - last) / 60);
+      last = y;
+      if (!raf) raf = requestAnimationFrame(ease);
+    }, { passive: true });
   }
 
-  // ── Portal scroll engine (desktop only) ──────────────────
-  const heroEl  = document.getElementById('hero');
-  const panelL  = document.getElementById('heroPanelL');
-  const panelR  = document.getElementById('heroPanelR');
-  const frame   = document.getElementById('heroFrame');
-  const duotone = document.getElementById('heroDuotone');
-  const dotL    = document.getElementById('heroDotL');
-  const dotR    = document.getElementById('heroDotR');
-  const copy    = document.getElementById('heroCopy');
-  const scrim   = document.querySelector('.hero-scrim');
-  const tagline = document.getElementById('heroTagline');
-  const cue     = document.getElementById('heroCue');
+  // ── Cabeçalho: transparente sobre a abertura, sólido depois ──
+  const header = document.getElementById('navBar');
+  const heroEl = document.getElementById('hero');
+  if (header && heroEl && hasIO) {
+    new IntersectionObserver(([e]) => header.classList.toggle('is-solid', !e.isIntersecting),
+      { rootMargin: '-90px 0px 0px 0px', threshold: 0.12 }).observe(heroEl);
+  }
 
-  const portalEls = [panelL, panelR, frame, video, duotone, dotL, dotR, copy, scrim, tagline, cue];
-
-  const clearPortal = () => {
-    portalEls.forEach((el) => {
-      if (!el) return;
-      el.style.transform = '';
-      el.style.opacity = '';
-      el.style.visibility = '';
-    });
+  // ── Títulos: cada palavra sobe de trás de uma linha ───────
+  const splitWords = (el) => {
+    let i = 0;
+    const walk = (node) => {
+      Array.from(node.childNodes).forEach((n) => {
+        if (n.nodeType === 1) { walk(n); return; }
+        if (n.nodeType !== 3) return;
+        const frag = document.createDocumentFragment();
+        n.data.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.append(' '); return; }
+          const w = document.createElement('span'); w.className = 'w';
+          const t = document.createElement('span'); t.textContent = part; t.style.setProperty('--i', i++);
+          w.append(t); frag.append(w);
+        });
+        n.replaceWith(frag);
+      });
+    };
+    walk(el);
+    el.classList.add('sobe');
   };
 
-  if (!prefersReducedMotion && heroEl && panelL && panelR) {
-    let rafPending = false;
+  // ── Entradas ao rolar ─────────────────────────────────────
+  if (hasIO) {
+    const enter = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('on');
+        enter.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.05 });
 
-    const applyPortal = () => {
-      rafPending = false;
-      if (!desktopMQ.matches) { clearPortal(); return; }
-
-      const scrollable = heroEl.offsetHeight - window.innerHeight;
-      const p  = scrollable > 0 ? clamp01(window.scrollY / scrollable) : 0;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-
-      /* Estado inicial: janela entre 58% e 94% da largura (coluna de texto mais larga). */
-      const startL = 0.02 * vw;
-      const startR = 0.46 * vw;
-      const travel = panelL.offsetWidth + 24;
-      /* O texto sai primeiro (p 0.02→0.30); o portal abre logo atrás
-         (p 0.06→0.70), sem "zona morta" de painel vazio. Nos últimos 30%
-         o escudo fica em tela cheia e a linha de posicionamento entra. */
-      const open = clamp01((p - 0.06) / 0.64);
-      const e = 1 - Math.pow(1 - open, 2);       // ease-out no scroll
-
-      panelL.style.transform = `translateX(${-(startL + e * (travel - startL))}px)`;
-      panelR.style.transform = `translateX(${startR + e * (travel - startR)}px)`;
-
-      /* O vídeo começa centralizado na janela e desliza para o centro da tela. */
-      if (frame) frame.style.transform = `translateX(${(1 - e) * 0.26 * vw}px)`;
-      if (video) video.style.transform = `scale(${1.08 - e * 0.08})`;
-      if (duotone) duotone.style.opacity = String(e * 0.16);
-
-      if (dotL && dotR) {
-        dotL.style.transform = `translate(${-e * vw * 0.42}px, ${-e * vh * 0.38}px)`;
-        dotR.style.transform = `translate(${e * vw * 0.42}px, ${e * vh * 0.38}px)`;
-      }
-
-      /* Texto sai de cena na segunda metade, revelando a marca por inteiro. */
-      const fade = clamp01((p - 0.02) / 0.28);
-      if (copy) {
-        copy.style.opacity    = String(1 - fade);
-        copy.style.transform  = `translateY(${-fade * 28}px)`;
-        copy.style.visibility = fade >= 1 ? 'hidden' : '';
-      }
-      if (scrim) scrim.style.opacity = String(1 - fade);
-
-      if (cue) cue.style.opacity = String(1 - clamp01(p / 0.15));
-
-      if (tagline) {
-        const t = clamp01((p - 0.62) / 0.18);
-        const te = 1 - Math.pow(1 - t, 2);
-        tagline.style.opacity    = String(te);
-        tagline.style.transform  = `translateY(${(1 - te) * 12}px)`;
-        tagline.style.visibility = t > 0 ? 'visible' : '';
-      }
-    };
-
-    const onScroll = () => {
-      if (!rafPending) {
-        rafPending = true;
-        requestAnimationFrame(applyPortal);
-      }
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    desktopMQ.addEventListener('change', onScroll);
-    applyPortal();
+    document.querySelectorAll('.hero h1, .h2, .close h2, .sol h3').forEach((h) => { splitWords(h); enter.observe(h); });
+    /* linhas que se desenham, com o conteúdo entrando logo depois */
+    ['.sol ul', '.steps', '.promises', '.values-list', '.faq-list', '.channels'].forEach((sel) => {
+      document.querySelectorAll(sel).forEach((list) => Array.from(list.children).forEach((item, i) => {
+        item.classList.add('linha');
+        item.style.setProperty('--d', `${Math.min(i, 5) * 80}ms`);
+        enter.observe(item);
+      }));
+    });
+    document.querySelectorAll('.sol-intro > div, .process-head > p, .sol > p, .sol .link, .process-cta, .about-text p, .faq-head > p, .faq-head .btn, .contact-side > p, .contact-form, .close p, .close .actions, .hero-foot')
+      .forEach((el) => { el.classList.add('entra'); enter.observe(el); });
+    document.querySelectorAll('.about-photo').forEach((el) => { el.classList.add('cortina'); enter.observe(el); });
   }
 
-  // ── Statement figure parallax ────────────────────────────
-  const statementFig = document.getElementById('statementFig');
-  const statementSec = document.getElementById('statement');
-
-  const wideMQ = window.matchMedia('(min-width: 1025px)');
-  if (!prefersReducedMotion && statementFig && statementSec) {
-    let rafFig = false;
-    const onScrollFig = () => {
-      if (rafFig) return;
-      rafFig = true;
-      requestAnimationFrame(() => {
-        rafFig = false;
-        if (!wideMQ.matches) { statementFig.style.transform = ''; return; }
-        const rect   = statementSec.getBoundingClientRect();
-        if (rect.bottom < 0 || rect.top > window.innerHeight) return;
-        const center = rect.top + rect.height / 2;
-        const offset = (window.innerHeight / 2 - center) / window.innerHeight;
-        statementFig.style.transform = `translateY(calc(-50% + ${offset * 60}px)) rotate(${offset * 4 - 2}deg)`;
-      });
-    };
-    window.addEventListener('scroll', onScrollFig, { passive: true });
-  }
-
-  // ── Throwable card deck ──────────────────────────────────
-  /* Física: o card arremessado sai com ease-out na velocidade do gesto e
-     reentra no fundo da pilha só com opacidade (nunca atravessa a tela de
-     volta). Arrastar para qualquer lado = próximo card ("descartar");
-     seta ← volta um card sem arremesso. */
-  const deck       = document.getElementById('cardDeck');
-  const deckWrap   = deck ? deck.closest('.releases-deck-wrap') : null;
-  const deckDots   = document.getElementById('deckDots');
-  const deckStatus = document.getElementById('deckStatus');
-  const deckMode   = document.getElementById('deckMode');
-
-  if (deck) {
-    const cards   = Array.from(deck.querySelectorAll('.card'));
-    const dotBtns = deckDots ? Array.from(deckDots.querySelectorAll('[data-dot]')) : [];
-    const N       = cards.length;
-    const EASE_OUT    = 'cubic-bezier(0.23,1,0.32,1)';
-    const EASE        = 'cubic-bezier(0.16,1,0.3,1)';
-    const EASE_SPRING = 'cubic-bezier(0.34,1.36,0.64,1)';
-    let topIdx    = 0;
-    let listMode  = false;
-    let flight    = null;   // { card, timer, finish }
-
-    const titleOf = (i) => {
-      const t = cards[i].querySelector('.card-title');
-      return t ? t.textContent.trim() : `Card ${i + 1}`;
-    };
-
-    const zLevelOf = (ci) => (ci - topIdx + N) % N;
-    const stackPos = (z) => `translate(${z * 6}px, ${-z * 4}px) rotate(${z * 2}deg) scale(${1 - z * 0.03})`;
-
-    const setInert = () => {
-      cards.forEach((card, ci) => {
-        const hidden = !listMode && ci !== topIdx;
-        card.inert = hidden;
-        if (hidden) card.setAttribute('aria-hidden', 'true');
-        else card.removeAttribute('aria-hidden');
-      });
-    };
-
-    const announce = () => {
-      if (deckStatus) deckStatus.textContent = `${topIdx + 1} de ${N}: ${titleOf(topIdx)}`;
-    };
-
-    const syncTabs = () => {
-      dotBtns.forEach((dot, i) => {
-        const active = i === topIdx;
-        dot.classList.toggle('is-active', active);
-        if (active) dot.setAttribute('aria-current', 'true');
-        else dot.removeAttribute('aria-current');
-      });
-    };
-
-    /* skip = card em voo (o arremesso cuida dele) */
-    const renderStack = (animate, skip = null) => {
-      if (listMode) return;
-      cards.forEach((card, ci) => {
-        if (card === skip) return;
-        const z = zLevelOf(ci);
-        card.style.zIndex = String(N - z);
-        card.style.transition = (!animate || prefersReducedMotion)
-          ? 'none'
-          : `transform 320ms ${EASE}, opacity 200ms ${EASE_OUT}`;
-        card.style.opacity   = '1';
-        card.style.transform = stackPos(z);
-      });
-      syncTabs();
-      setInert();
-    };
-
-    const keepFocus = (fn) => {
-      const focusWasInside = deck.contains(document.activeElement) && document.activeElement !== deck;
-      fn();
-      if (focusWasInside) deck.focus({ preventScroll: true });
-    };
-
-    /* Termina um voo pendente na hora (teclado não espera animação) */
-    const settleFlight = () => {
-      if (!flight) return;
-      window.clearTimeout(flight.timer);
-      flight.finish(true);
-    };
-
-    const goTo = (idx, announceIt = true) => {
-      settleFlight();
-      keepFocus(() => {
-        topIdx = (idx + N) % N;
-        renderStack(true);
-      });
-      if (announceIt) announce();
-    };
-
-    /* Voltar um card: o anterior entra pela esquerda, sem cruzar a pilha */
-    const goPrev = () => {
-      settleFlight();
-      if (prefersReducedMotion) { goTo(topIdx - 1); return; }
-      const incoming = cards[(topIdx - 1 + N) % N];
-      incoming.style.transition = 'none';
-      incoming.style.zIndex = String(N + 1);
-      incoming.style.opacity = '0';
-      incoming.style.transform = 'translateX(-40%) rotate(-8deg)';
-      void incoming.offsetWidth;
-      keepFocus(() => {
-        topIdx = (topIdx - 1 + N) % N;
-        renderStack(true, incoming);
-        incoming.style.transition = `transform 320ms ${EASE_OUT}, opacity 200ms ${EASE_OUT}`;
-        incoming.style.opacity = '1';
-        incoming.style.transform = stackPos(0);
-        incoming.style.zIndex = String(N);
-      });
-      announce();
-    };
-
-    const throwCard = (direction, velocity = 0, fromDX = 0, fromRot = 0) => {
-      if (listMode) return;
-      settleFlight();
-      if (prefersReducedMotion) { goTo(topIdx + 1); return; }
-
-      const card  = cards[topIdx];
-      const width = deck.offsetWidth;
-      const dist  = width * 1.3;
-      const remaining = Math.max(0, dist - Math.abs(fromDX));
-      const dur = velocity > 0
-        ? Math.round(Math.max(180, Math.min(320, remaining / Math.max(velocity, 0.6))))
-        : 260;
-
-      card.style.zIndex = String(N + 1);
-      card.style.transition = `transform ${dur}ms ${EASE_OUT}, opacity 160ms linear ${Math.max(0, dur - 160)}ms`;
-      card.style.transform  = `translate(${direction * dist}px, ${Math.abs(fromDX) * 0.04}px) rotate(${fromRot + direction * 10}deg)`;
-      card.style.opacity    = '0';
-
-      keepFocus(() => {
-        topIdx = (topIdx + 1) % N;
-        renderStack(true, card);
-      });
-      announce();
-
-      const finish = () => {
-        flight = null;
-        /* Reentra no fundo da pilha sem trajeto de volta: posiciona invisível e faz fade. */
-        card.style.transition = 'none';
-        card.style.opacity    = '0';
-        card.style.zIndex     = String(N - zLevelOf(cards.indexOf(card)));
-        card.style.transform  = stackPos(zLevelOf(cards.indexOf(card)));
-        void card.offsetWidth;
-        card.style.transition = `opacity 200ms ${EASE_OUT}`;
-        card.style.opacity    = '1';
-      };
-      flight = { card, finish, timer: window.setTimeout(finish, dur + 20) };
-    };
-
-    renderStack(false);
-
-    /* Pointer drag (ignora cliques em links/botões dentro do card) */
-    let startX = 0;
-    let currentDX = 0;
-    let currentRot = 0;
-    let dragging = false;
-    let pointerId = null;
-    let rafDrag = 0;
-    let samples = [];
-
-    deck.addEventListener('pointerdown', (e) => {
-      if (listMode) return;
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      if (e.target.closest('a, button')) return;
-      settleFlight();
-      dragging  = true;
-      startX    = e.clientX;
-      currentDX = 0;
-      currentRot = 0;
-      pointerId = e.pointerId;
-      samples   = [{ x: e.clientX, t: performance.now() }];
-      deck.setPointerCapture(e.pointerId);
-      cards[topIdx].style.transition = 'none';
-    });
-
-    deck.addEventListener('pointermove', (e) => {
-      if (!dragging || e.pointerId !== pointerId) return;
-      const now = performance.now();
-      samples.push({ x: e.clientX, t: now });
-      while (samples.length > 2 && samples[0].t < now - 100) samples.shift();
-      currentDX = e.clientX - startX;
-      if (rafDrag) return;
-      rafDrag = requestAnimationFrame(() => {
-        rafDrag = 0;
-        if (!dragging) return;
-        const w = deck.offsetWidth || 1;
-        currentRot = Math.max(-12, Math.min(12, (currentDX / w) * 10));
-        cards[topIdx].style.transform =
-          `translate(${currentDX}px, ${Math.abs(currentDX) * 0.04}px) rotate(${currentRot}deg) scale(1.02)`;
-      });
-    });
-
-    const endDrag = () => {
-      if (!dragging) return;
-      dragging = false;
-      if (rafDrag) { cancelAnimationFrame(rafDrag); rafDrag = 0; }
-      if (pointerId !== null && deck.hasPointerCapture(pointerId)) deck.releasePointerCapture(pointerId);
-      pointerId = null;
-
-      const s0 = samples[0];
-      const s1 = samples[samples.length - 1];
-      const v  = s0 && s1 && s1.t > s0.t ? (s1.x - s0.x) / (s1.t - s0.t) : 0; // px/ms
-      const w  = deck.offsetWidth;
-      const far   = Math.abs(currentDX) > w * 0.25;
-      const flick = Math.abs(v) > 0.11 && Math.abs(currentDX) > 10 && Math.sign(v) === Math.sign(currentDX);
-
-      if (far || flick) {
-        throwCard(currentDX > 0 ? 1 : -1, Math.abs(v), currentDX, currentRot);
-      } else {
-        const topCard = cards[topIdx];
-        topCard.style.transition = Math.abs(currentDX) > 24
-          ? `transform 420ms ${EASE_SPRING}`
-          : `transform 220ms ${EASE_OUT}`;
-        topCard.style.transform = stackPos(0);
-      }
-    };
-
-    deck.addEventListener('pointerup', endDrag);
-    deck.addEventListener('pointercancel', endDrag);
-
-    deck.addEventListener('keydown', (e) => {
-      if (listMode) return;
-      if (e.key === 'ArrowLeft')  { goPrev();      e.preventDefault(); }
-      if (e.key === 'ArrowRight') { throwCard(1);  e.preventDefault(); }
-    });
-
-    dotBtns.forEach((dot, i) => {
-      dot.addEventListener('click', () => {
-        if (i === topIdx) return;
-        goTo(i);
-      });
-    });
-
-    /* Alternar baralho ↔ lista (crossfade simples, sem animar posições) */
-    if (deckMode) {
-      const modeLabel = deckMode.querySelector('.deck-mode__label');
-      deck.addEventListener('animationend', () => deck.classList.remove('is-swapping'));
-      deckMode.addEventListener('click', () => {
-        settleFlight();
-        listMode = !listMode;
-        deck.classList.remove('is-swapping');
-        void deck.offsetWidth;
-        if (!prefersReducedMotion) deck.classList.add('is-swapping');
-        deck.classList.toggle('is-list', listMode);
-        if (deckWrap) deckWrap.classList.toggle('is-list', listMode);
-        deckMode.setAttribute('aria-pressed', String(listMode));
-        if (modeLabel) modeLabel.textContent = listMode ? 'Voltar ao baralho' : 'Ver todas em lista';
-
-        if (listMode) {
-          deck.removeAttribute('tabindex');
-          deck.removeAttribute('aria-roledescription');
-          deck.setAttribute('aria-label', 'Soluções FR TECH em lista');
-          cards.forEach((c) => { c.style.transform = ''; c.style.opacity = ''; c.style.zIndex = ''; c.style.transition = ''; });
-          setInert();
-          if (deckStatus) deckStatus.textContent = `Mostrando as ${N} soluções em lista.`;
-        } else {
-          deck.setAttribute('tabindex', '0');
-          deck.setAttribute('aria-roledescription', 'carrossel');
-          deck.setAttribute('aria-label', 'Soluções FR TECH. Use as setas esquerda e direita para trocar de card.');
-          renderStack(false);
-          announce();
-        }
-      });
-    }
-  }
-
-  // ── Process tiles: pointer-follow glow ───────────────────
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    document.querySelectorAll('.step').forEach((step) => {
-      step.addEventListener('pointermove', (e) => {
-        const r = step.getBoundingClientRect();
-        step.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        step.style.setProperty('--my', `${e.clientY - r.top}px`);
-      });
-    });
-  }
-
-  // ── Section reveals ──────────────────────────────────────
-  const steps = document.querySelectorAll('.step');
-  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-    const revealObs = new IntersectionObserver((entries) => {
+  // ── Soluções: a peça 3D fixa troca conforme o texto central ──
+  const stageItems = Array.from(document.querySelectorAll('.stage-item'));
+  if (stageItems.length && hasIO) {
+    const solObs = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          revealObs.unobserve(entry.target);
-        }
+        if (!entry.isIntersecting) return;
+        stageItems.forEach((v) => {
+          v.classList.toggle('is-on', v.dataset.stage === entry.target.dataset.sol);
+          syncVideo(v);
+        });
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -48px 0px' });
-
-    [
-      { sel: '.statement-heading' },
-      { sel: '.statement-body p:nth-child(1)', delay: '0ms' },
-      { sel: '.statement-body p:nth-child(2)', delay: '60ms' },
-      { sel: '.statement-body p:nth-child(3)', delay: '110ms' },
-      { sel: '.statement-body p:nth-child(4)', delay: '160ms' },
-      { sel: '.releases-heading' },
-      { sel: '.releases-lede',    delay: '60ms' },
-      { sel: '.releases-actions', delay: '120ms' },
-      { sel: '.process-head' },
-      { sel: '.process-cta' },
-      { sel: '.roster-head' },
-      { sel: '.faq-head' },
-      { sel: '.contact-heading' },
-      { sel: '.contact-lede',     delay: '60ms' },
-      { sel: '.contact-channels', delay: '120ms' },
-      { sel: '.contact-form',     delay: '80ms' },
-      { sel: '.contact-right',    delay: '120ms' },
-      { sel: '.close-heading' },
-      { sel: '.close-fine',       delay: '60ms' },
-    ].forEach(({ sel, delay, extra }) => {
-      const el = document.querySelector(sel);
-      if (!el) return;
-      el.classList.add('reveal');
-      if (extra) el.classList.add(extra);
-      if (delay) el.style.setProperty('--reveal-delay', delay);
-      revealObs.observe(el);
-    });
-
-    const staggered = (selector) => {
-      document.querySelectorAll(selector).forEach((item, i) => {
-        item.classList.add('reveal');
-        item.style.setProperty('--i', String(i));
-        revealObs.observe(item);
-      });
-    };
-    staggered('.roster-item');
-    staggered('.step');
-    staggered('.faq-item');
-    staggered('.promise-item');
-  } else {
-    steps.forEach((s) => s.classList.add('is-visible'));
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    document.querySelectorAll('[data-sol]').forEach((el) => solObs.observe(el));
   }
+
+  // ── Etapas: a que está no centro da tela fica acesa ──────
+  const steps = Array.from(document.querySelectorAll('.step'));
+  if (steps.length && hasIO) {
+    const stepObs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) steps.forEach((s) => s.classList.toggle('is-atual', s === e.target));
+      });
+    }, { rootMargin: '-48% 0px -48% 0px' });
+    steps.forEach((s) => stepObs.observe(s));
+  }
+
+  // ── Mouse: a cena e as peças acompanham de leve o cursor ──
+  if (finePointer) {
+    const follow = (area, target, max) => {
+      if (!area || !target) return;
+      let x = 0; let y = 0; let cx = 0; let cy = 0; let raf = 0;
+      const tick = () => {
+        cx += (x - cx) * 0.07; cy += (y - cy) * 0.07;
+        target.style.setProperty('--px', (cx * max).toFixed(2));
+        target.style.setProperty('--py', (cy * max).toFixed(2));
+        raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.002 ? requestAnimationFrame(tick) : 0;
+      };
+      const go = () => { if (!raf && !paused) raf = requestAnimationFrame(tick); };
+      area.addEventListener('pointermove', (e) => {
+        const r = area.getBoundingClientRect();
+        x = ((e.clientX - r.left) / r.width - 0.5) * 2; y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        go();
+      });
+      area.addEventListener('pointerleave', () => { x = 0; y = 0; go(); });
+    };
+    follow(heroEl, document.querySelector('.hero-media'), 1);
+    follow(document.querySelector('.showcase'), document.querySelector('.stage-inner'), 1);
+  }
+
+  // ── Mapa: pulsos saindo de Joinville e onda de luz nos pinos ──
+  /* Os pontos foram projetados pela mesma câmera do render, por isso a luz
+     cai exatamente sobre os arcos e os pinos da imagem. */
+  const canvas = document.getElementById('mapaLuz');
+  if (canvas && hasIO && window.fetch) {
+    const ctx = canvas.getContext('2d');
+    let data = null; let visible = false; let raf = 0; let k = 1; let loading = false;
+    const glow = document.createElement('canvas'); glow.width = glow.height = 64;
+    const g = glow.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(225,235,255,1)'); gr.addColorStop(0.18, 'rgba(130,168,255,.85)'); gr.addColorStop(1, 'rgba(31,75,245,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+
+    const fit = () => {
+      const w = canvas.clientWidth; if (!w || !data) return;
+      const dpr = Math.min(1.75, window.devicePixelRatio || 1);
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(w * dpr * data.h / data.w);
+      k = canvas.width / data.w;
+    };
+    const spot = (x, y, r, a) => { ctx.globalAlpha = a; ctx.drawImage(glow, x * k - r, y * k - r, r * 2, r * 2); };
+    const WAVE = 4200; const BAND = 26;
+
+    const draw = (now) => {
+      raf = 0;
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = 'lighter';
+      /* onda */
+      const t = (now % WAVE) / WAVE; const reach = t * data.max * 1.08; const P = data.pinos;
+      ctx.fillStyle = '#2f62ff';
+      for (let i = 0; i < P.length; i += 4) {
+        const off = Math.abs(P[i + 3] - reach);
+        if (off > BAND) continue;
+        const a = (1 - off / BAND) * (1 - t * 0.7);
+        ctx.globalAlpha = a;
+        const r = Math.max(1, P[i + 2] * k);
+        ctx.beginPath(); ctx.ellipse(P[i] * k, P[i + 1] * k, r, r * 0.6, 0, 0, 6.2832); ctx.fill();
+      }
+      /* base em Joinville */
+      const beat = 0.6 + 0.4 * Math.sin(now / 420);
+      spot(data.base[0], data.base[1], 150 * k * (1 + beat * 0.25), 0.55 * beat + 0.2);
+      /* pulsos nos arcos */
+      ctx.lineCap = 'round';
+      data.arcos.forEach((A, n) => {
+        const dur = 2300 + (n * 377) % 1500;
+        const p = ((now + n * 911) % (dur + 900)) / dur;
+        const last = A.length / 2 - 1;
+        const at = (q) => { const s = Math.max(0, Math.min(1, q)) * last; const i = Math.min(last - 1, Math.floor(s)); const f = s - i; return [A[i * 2] + (A[i * 2 + 2] - A[i * 2]) * f, A[i * 2 + 1] + (A[i * 2 + 3] - A[i * 2 + 1]) * f]; };
+        const e = p < 1 ? 1 - Math.pow(1 - p, 1.7) : 1;
+        if (p < 1) {
+          let prev = at(e - 0.26);
+          for (let s = 1; s <= 12; s += 1) {
+            const c = at(e - 0.26 + 0.26 * s / 12);
+            ctx.globalAlpha = Math.pow(s / 12, 1.6); ctx.strokeStyle = '#9db8ff'; ctx.lineWidth = Math.max(1, 13 * k * s / 12);
+            ctx.beginPath(); ctx.moveTo(prev[0] * k, prev[1] * k); ctx.lineTo(c[0] * k, c[1] * k); ctx.stroke(); prev = c;
+          }
+          spot(prev[0], prev[1], 62 * k, 1);
+        }
+        /* chegada */
+        const hit = (p - 0.96) * dur / 900;
+        if (hit > 0 && hit < 1) { const d = at(1); spot(d[0], d[1], (40 + 150 * hit) * k, 1 - hit); }
+      });
+      ctx.globalAlpha = 1;
+      if (visible && !paused) raf = requestAnimationFrame(draw);
+    };
+    mapLoop = () => { if (data && visible && !paused && !raf) raf = requestAnimationFrame(draw); };
+    const load = () => {
+      if (loading) return; loading = true;
+      fetch(canvas.dataset.pontos).then((r) => r.json()).then((d) => {
+        d.max = 0; for (let i = 3; i < d.pinos.length; i += 4) d.max = Math.max(d.max, d.pinos[i]);
+        data = d; fit(); mapLoop();
+      }).catch(() => {});
+    };
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); }, { rootMargin: '700px 0px' }).observe(canvas);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; mapLoop(); }).observe(canvas);
+    window.addEventListener('resize', fit, { passive: true });
+  }
+
+  syncPause();
+  requestAnimationFrame(() => root.classList.add('pronto'));
 
   // ── CTA fixo de WhatsApp (mobile) ────────────────────────
   /* Aparece quando o CTA do hero sai da tela; some quando Contato,
